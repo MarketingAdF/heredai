@@ -19,3 +19,5 @@ out/
 next-env.d.ts
 heredai.bundle
 heredai-codigo.zip
+# Volcados locales de Redis
+dump.rdb
