@@ -13,11 +13,11 @@ from croniter import croniter
 from sqlalchemy import and_, func, select, text
 from sqlalchemy.orm import Session
 
-from app.connectors.base import QueryContext, SourceError
+from app.connectors.base import QueryContext, SourceError, SourceUnreachable
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.models import Automation, Case, CostEntry, DataSource, JobRun, LegalTask, Municipality, Parcel, PipelineStage, Person, SourceQuery
-from app.services import audit, crawler, reports
+from app.services import audit, cadastre_service, crawler, reports
 from app.services.legal import LEGAL_TASK_TEMPLATES
 from app.workers.celery_app import celery_app
 
@@ -131,10 +131,35 @@ def daily_crawl(db, ctx, cfg):
     return crawler.run_daily(
         db,
         ctx,
-        max_cells_per_municipality=int(cfg.get("max_cells_per_municipality", 20)),
+        max_cells_per_municipality=int(cfg.get("max_cells_per_municipality", 50)),
         auto_case_threshold=float(cfg.get("auto_case_threshold", 35)),
         only_ine=cfg.get("ine"),
     )
+
+
+@celery_app.task(bind=True)
+@tracked("detalle_inmuebles", "catastro_ovc")
+def enrich_properties(db, ctx, cfg):
+    """Detalle no protegido de cada inmueble (uso, superficie, año, planta/puerta) para las viviendas
+    ya analizadas, empezando por las de mayor índice de desuso. Se detiene si el Catastro no responde."""
+    limit = int(cfg.get("max_parcels_per_day", 300))
+    q = (
+        select(Parcel)
+        .where(Parcel.process_status == "processed", Parcel.is_residential.is_(True), Parcel.raw["ovc_detalle"].is_(None))
+        .order_by(Parcel.abandonment_score.desc().nulls_last(), Parcel.year_built.asc().nulls_last())
+        .limit(limit)
+    )
+    out = {"ok": 0, "sin_datos": 0, "errores": 0, "detenido": None}
+    for p in db.scalars(q).all():
+        try:
+            st = cadastre_service.enrich_parcel_ovc(db, p, ctx)
+        except SourceUnreachable as e:
+            db.rollback()
+            out["detenido"] = str(e)[:300]
+            break
+        key = "ok" if st == "ok" else "sin_datos" if st == "sin_datos" else "errores"
+        out[key] += 1
+    return out
 
 
 @celery_app.task(bind=True)

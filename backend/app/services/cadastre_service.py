@@ -182,6 +182,7 @@ def store_properties(db: Session, props: list[dict], source: str, raw: dict | No
         if pr is None:
             pr = Property(cadastral_ref20=rc20, cadastral_ref14=rc20[:14], source=source)
             db.add(pr)
+            db.flush()  # la sesión no hace autoflush: evita duplicar el mismo inmueble en la misma tanda
         for k in ("property_class", "address", "stair", "floor", "door", "postal_code", "use", "built_area_m2", "participation_pct", "year_built"):
             v = d.get(k)
             if v not in (None, ""):
@@ -278,6 +279,35 @@ def fetch_parcel_details(db: Session, rc14: str, ctx: QueryContext | None = None
         score_parcel(db, p)
     db.commit()
     return steps
+
+
+def enrich_parcel_ovc(db: Session, p: Parcel, ctx: QueryContext | None = None, max_units: int = 40) -> str:
+    """Datos no protegidos de cada inmueble de la parcela (Consulta_DNPRC del Catastro): uso, superficie,
+    año, planta/puerta y desglose de construcciones. Marca el resultado en parcels.raw['ovc_detalle'].
+    Devuelve 'ok', 'sin_datos' o 'error:<código>'. SourceUnreachable se propaga para cortar la tanda."""
+    ovc = CatastroOVC(ctx)
+    status = "ok"
+    try:
+        try:
+            res = ovc.dnprc(p.cadastral_ref)
+            store_properties(db, res["properties"], "catastro_ovc")
+            if res["list_only"]:
+                for d in res["properties"][:max_units]:
+                    sub = ovc.dnprc(d["cadastral_ref20"])
+                    store_properties(db, sub["properties"], "catastro_ovc")
+        except SourceNoData:
+            status = "sin_datos"
+        except SourceUnreachable:
+            raise
+        except SourceError as e:
+            status = f"error:{e.code}"
+    finally:
+        ovc.close()
+    raw = dict(p.raw or {})
+    raw["ovc_detalle"] = {"status": status, "at": _now().isoformat()}
+    p.raw = raw
+    db.commit()
+    return status
 
 
 def lookup_at(db: Session, lon: float, lat: float, ctx: QueryContext | None = None) -> dict:

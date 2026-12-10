@@ -17,7 +17,7 @@ from app.models import (
     Activity, Attachment, Case, CaseParty, ContactLead, Deal, Evidence, LegalTask, Note, Ownership, Parcel, Person, PipelineStage, Succession, User,
 )
 from app.models.people import EVIDENCE_LEVELS, OWNER_STATUSES
-from app.services import audit, cadastre_service, crawler
+from app.services import audit, cadastre_service, costs, crawler
 from app.services.case_service import case_summary, recompute_case_scores, succession_overview
 from app.services.legal import LEGAL_TASK_TEMPLATES
 from app.services.storage import get_storage
@@ -812,10 +812,15 @@ def patch_task(task_id: uuid.UUID, body: TaskPatch, db: Session = Depends(get_db
     t = db.get(LegalTask, task_id)
     if not t:
         raise HTTPException(404)
+    was_done = t.status == "completada"
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(t, k, v)
     if body.status == "completada":
         t.completed_at = datetime.now(timezone.utc)
+        if not was_done and t.kind == "nota_simple" and t.cost_estimate_eur:
+            # La nota la paga una persona en la sede de los Registradores; se anota como gasto estimado.
+            costs.add_cost(db, "consultas_registrales", "registradores.org", round(float(t.cost_estimate_eur) * 1.21, 2),
+                           f"Nota simple: {t.title}", units=1, unit_label="finca", estimated=True, case_id=t.case_id)
     audit.record(db, action="tarea", entity_type="legal_task", entity_id=t.id, case_id=t.case_id, actor=user, summary=f"Tarea '{t.title}' → {t.status}" + (f": {body.result[:120]}" if body.result else ""))
     if t.case_id:
         recompute_case_scores(db, db.get(Case, t.case_id))

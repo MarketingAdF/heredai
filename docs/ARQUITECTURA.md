@@ -31,12 +31,24 @@ Migraciones: Alembic (`backend/alembic`). Documentación interactiva de la API: 
 1. `plan_municipality` divide el término municipal (límite oficial IGN) en **anillos**
    concéntricos de ancho configurable alrededor del centro (CartoCiudad: población
    principal), y cada anillo en **sectores**; las celdas se ordenan del centro a la periferia.
-2. Cada noche, `rastreo_diario` procesa las siguientes N celdas de cada municipio activo:
-   parcelas y edificios INSPIRE del recuadro → filtro residencial (HEREDAI solo trabaja con viviendas) → índice de desuso →
-   expediente automático solo si supera el umbral.
+2. Cada noche (02:15), `rastreo_diario` procesa cada municipio activo:
+   parcelas y edificios INSPIRE → filtro residencial (HEREDAI solo trabaja con viviendas) → índice de desuso →
+   expediente automático solo si supera el umbral. Si el municipio tiene importada la descarga
+   ATOM completa, se procesan **todas** sus celdas en local esa misma noche; si no, se intenta
+   la importación ATOM (como mucho una vez cada 7 días) y, mientras tanto, se consultan por WFS
+   las siguientes 50 celdas (configurable en Automatizaciones → `max_cells`).
+   Después (03:30), `detalle_inmuebles` consulta en el OVC (Consulta_DNPRC) los inmuebles de
+   hasta 300 parcelas al día, empezando por las de mayor índice: dirección, uso, superficie,
+   coeficiente y año de cada inmueble. Se detiene si el Catastro corta la conexión.
 3. El progreso (celdas, parcelas, tiempo medio, ETA) se guarda y se ve en **Rastreo**;
    el orden y la prioridad se pueden cambiar, y las celdas con error se reintentan.
-4. Activar otro municipio es un clic (o `PATCH /api/municipalities/{ine}`): no hay que
+4. **Clasificación** (`/api/classification`): reparte las viviendas en *prioritarias* (en pie
+   e índice ≥ umbral, 35 por defecto), *a revisar*, *pendientes*, *sin indicios* y *ruina*
+   (el Catastro registra todos sus edificios en ruina o demolidos; se apartan). Desde ahí se
+   prepara la nota simple: se abre o avanza el expediente y se crea la tarea humana
+   `nota_simple`, comprobando antes el presupuesto `consultas_registrales` (402 si no alcanza).
+   El gasto se anota al completar la tarea. No se paga ni se solicita nada automáticamente.
+5. Activar otro municipio es un clic (o `PATCH /api/municipalities/{ine}`): no hay que
    reconstruir nada.
 
 ## Mapa

@@ -30,7 +30,8 @@ SOURCES = [
 ]
 
 AUTOMATIONS = [
-    ("rastreo_diario", "Rastreo territorial diario", "Procesa las siguientes celdas (centro→periferia) de los municipios activos: parcelas, edificios, candidatos y expedientes.", "app.workers.tasks.daily_crawl", True, "15 2 * * *", {"max_cells_per_municipality": 20, "auto_case_threshold": 35}, None, False),
+    ("rastreo_diario", "Rastreo territorial diario", "Procesa las siguientes celdas (centro→periferia) de los municipios activos: parcelas, edificios, candidatos y expedientes.", "app.workers.tasks.daily_crawl", True, "15 2 * * *", {"max_cells_per_municipality": 50, "auto_case_threshold": 35}, None, False),
+    ("detalle_inmuebles", "Detalle de cada inmueble (Catastro)", "Datos no protegidos de cada vivienda, local y garaje (uso, superficie, año, planta y puerta) de las viviendas analizadas, empezando por las de mayor índice. Sin coste.", "app.workers.tasks.enrich_properties", True, "30 3 * * *", {"max_parcels_per_day": 300}, None, False),
     ("importacion_atom", "Importación mensual ATOM del Catastro", "Descarga completa (parcelas y edificios) de los municipios activos desde INSPIRE ATOM.", "app.workers.tasks.atom_import", True, "40 3 2 * *", {}, None, False),
     ("recalculo_indices", "Recálculo de índices", "Recalcula los tres índices de los expedientes abiertos.", "app.workers.tasks.recompute_scores", True, "10 5 * * *", {}, None, False),
     ("preparar_consultas", "Preparar consultas registrales", "Crea tareas de nota simple para expedientes en 'Titularidad pendiente' sin solicitud abierta.", "app.workers.tasks.prepare_registry_tasks", True, "20 5 * * *", {}, None, False),

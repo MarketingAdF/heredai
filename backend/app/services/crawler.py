@@ -16,7 +16,7 @@ import logging
 import math
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from geoalchemy2.elements import WKTElement
 from geoalchemy2.shape import to_shape
@@ -148,8 +148,21 @@ def next_cells(db: Session, m: Municipality, limit: int) -> list[ExplorationCell
     ).all()
 
 
+LOCAL_CELLS_PER_RUN = 100_000  # sin límite práctico: el proceso local no consulta servicios externos
+
+
 def _has_local_import(m: Municipality) -> bool:
     return bool((m.stats or {}).get("atom_imported_at"))
+
+
+def _atom_attempt_due(m: Municipality, days: int = 7) -> bool:
+    last = (m.stats or {}).get("atom_last_attempt_at")
+    if not last:
+        return True
+    try:
+        return datetime.fromisoformat(last) < _now() - timedelta(days=days)
+    except ValueError:
+        return True
 
 
 def process_cell(db: Session, cell: ExplorationCell, m: Municipality, ctx: QueryContext, auto_case_threshold: float, actor_label: str = "rastreo") -> dict:
@@ -289,7 +302,21 @@ def run_daily(db: Session, ctx: QueryContext, max_cells_per_municipality: int = 
             continue
         plan_municipality(db, m)
         res = {"cells": 0, "parcels": 0, "residential": 0, "discarded": 0, "candidates": 0, "errors": 0}
-        for cell in next_cells(db, m, max_cells_per_municipality):
+        # Vía preferente: descarga ATOM completa del municipio (una vez; se reintenta como mucho cada 7 días).
+        if not _has_local_import(m) and _atom_attempt_due(m):
+            try:
+                res["atom"] = import_municipality_atom(db, m, ctx)
+            except SourceError as e:
+                db.rollback()
+                res["atom"] = {"error": str(e)[:300]}
+            stats = dict(m.stats or {})
+            stats["atom_last_attempt_at"] = _now().isoformat()
+            m.stats = stats
+            db.commit()
+        # Con la descarga ATOM, el proceso es local (sin peticiones al Catastro): se procesa todo lo pendiente.
+        limit = LOCAL_CELLS_PER_RUN if _has_local_import(m) else max_cells_per_municipality
+        res["mode"] = "local_atom" if _has_local_import(m) else "wfs"
+        for cell in next_cells(db, m, limit):
             try:
                 r = process_cell(db, cell, m, ctx, auto_case_threshold)
                 res["cells"] += 1

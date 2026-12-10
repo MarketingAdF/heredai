@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import {
-  BarChart3, Bot, Coins, Database, FileText, Inbox, Layers, LogOut, Map, Menu, Radar, Scale, Settings, X,
+  BarChart3, Bot, Coins, Database, FileText, Inbox, Layers, ListOrdered, LogOut, Map, Menu, Radar, Scale, Settings, X,
 } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/api";
 import { UserContext } from "@/lib/hooks";
@@ -16,6 +16,7 @@ import { Spinner } from "./ui";
 
 const NAV = [
   { href: "/", label: "Mapa", icon: Map },
+  { href: "/clasificacion", label: "Clasificación", icon: ListOrdered },
   { href: "/oportunidades", label: "Oportunidades", icon: Inbox },
   { href: "/expedientes", label: "CRM · Expedientes", icon: Layers },
   { href: "/dashboard", label: "Estadísticas", icon: BarChart3 },
