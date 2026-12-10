@@ -98,8 +98,9 @@ Primer arranque con la BD vacía: se encola la importación de los 8.132 municip
 
 ## Pendiente
 
-1. Desplegar en internet según `docs/DESPLIEGUE.md`: Render (Frankfurt, `render.yaml`: API,
-   worker con beat `-B` y Redis) + Netlify (`netlify.toml`, web) + Supabase (BD y Storage).
-   Sin Docker. El worker debe tener una sola instancia.
+1. Desplegar en internet según `docs/DESPLIEGUE.md`, **todo en planes gratuitos** (decisión
+   del usuario): Render Free (Frankfurt, `render.yaml`: un solo servicio web que ejecuta API +
+   worker con beat `-B` vía `backend/start-render-free.sh`, y Redis free) + Netlify
+   (`netlify.toml`, web) + Supabase (BD y Storage). Sin Docker. Una sola instancia.
 2. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
 3. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.

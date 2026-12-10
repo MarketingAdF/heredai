@@ -1,13 +1,25 @@
 # Despliegue en internet: Supabase + Render + Netlify
 
 Resultado: HEREDAI accesible desde cualquier dispositivo, con HTTPS, sin depender de
-ningún ordenador encendido.
+ningún ordenador encendido. **Todo en planes gratuitos.**
 
 | Pieza | Servicio | Coste aproximado |
 |---|---|---|
 | Base de datos y archivos | Supabase (proyecto `heredai`, ya creado) | plan gratuito |
-| API + trabajador con planificador + Redis | Render, región Frankfurt (`render.yaml`) | 2 × Starter ≈ 14 $/mes; Redis gratis |
+| API + trabajador con planificador (un solo servicio) + Redis | Render, región Frankfurt (`render.yaml`) | plan gratuito |
 | Web | Netlify (`netlify.toml`) | plan gratuito |
+
+Límites de los planes gratuitos (a tener en cuenta):
+
+- **Render gratis** se duerme tras 15 min sin uso: la primera visita después tarda
+  ≈ 1 min en cargar. Mientras duerme no se ejecutan las tareas programadas; las que estén
+  en cola siguen al despertar. 750 h/mes por cuenta (de sobra para un solo servicio).
+  Render puede reiniciarlo en cualquier momento; el Redis gratuito no guarda datos al
+  reiniciarse (las colas en curso se pierden y hay que relanzar esa tarea).
+- **Supabase gratis** pausa el proyecto si pasa una semana sin actividad; se reactiva
+  desde su panel.
+- Para tenerlo siempre encendido: en `render.yaml` cambiar `plan: free` por `starter`
+  (≈ 7 $/mes).
 
 Antes de empezar: la estructura de la base de datos ya debe estar aplicada
 (`docs/SUPABASE.md`, comprobación con versión `7c1e4a9b2d30`). Los pasos 2 y 4 conviene
@@ -29,14 +41,15 @@ En el proyecto **`heredai`** de Supabase (nunca en el del hub):
 Estas claves dan acceso total a los archivos: solo van en Render, nunca en un chat ni en
 GitHub.
 
-## Paso 2 · Render (API, trabajador y Redis)
+## Paso 2 · Render (API con trabajador, y Redis)
 
 1. Entra en [render.com](https://render.com) y crea una cuenta con **GitHub**, usando la
    cuenta **MarketingAdF**. Autoriza a Render a ver el repositorio `heredai`.
-2. Añade una tarjeta en **Billing**: los servicios Starter son de pago.
+2. No hace falta añadir tarjeta: todo lo que crea `render.yaml` es gratuito. Si Render
+   la pide, no la añadas sin comprobar antes que ningún servicio está en un plan de pago.
 3. **New → Blueprint** → elige el repositorio **`MarketingAdF/heredai`**, rama `main`.
-   Render lee `render.yaml` y muestra lo que va a crear: `heredai-api`, `heredai-worker`
-   y `heredai-redis`, todo en Frankfurt.
+   Render lee `render.yaml` y muestra lo que va a crear: `heredai-api` y `heredai-redis`,
+   los dos **Free** y en Frankfurt.
 4. Render pide los valores marcados como secretos. Rellénalos así:
 
    | Variable | De dónde sale |
@@ -59,7 +72,9 @@ GitHub.
    Debe mostrar un texto con el estado, sin error.
 
 Al arrancar por primera vez, la API encola la importación de los 8.132 municipios y el
-trabajador la procesa (≈ 3–5 min). Se puede seguir en **heredai-worker → Logs**.
+trabajador (dentro del mismo servicio) la procesa (≈ 3–5 min). Se puede seguir en
+**heredai-api → Logs**. Durante ese rato no cierres la pestaña de la app: si pasa 15 min
+sin visitas, el servicio se duerme y la importación se detiene.
 
 ## Paso 3 · Netlify (la web)
 
@@ -81,8 +96,8 @@ Si cambias `BACKEND_URL` más adelante, hay que volver a desplegar
 ## Paso 4 · Unir las dos partes
 
 1. En Render: **Env Groups → heredai-config → `CORS_ORIGINS`** → pon la dirección final
-   de Netlify (p. ej. `https://heredai.netlify.app`) → **Save**. Render reinicia los
-   servicios solo.
+   de Netlify (p. ej. `https://heredai.netlify.app`) → **Save**. Render reinicia el
+   servicio solo.
 2. Abre la dirección de Netlify en el móvil o en cualquier ordenador y entra con
    `ADMIN_EMAIL` y `ADMIN_PASSWORD`.
 
@@ -104,5 +119,6 @@ Si cambias `BACKEND_URL` más adelante, hay que volver a desplegar
   Netlify.
 - **Cada cambio de base de datos**: primero el SQL en Supabase (`docs/SUPABASE.md` §4–§5),
   comprobado, y después subir el código.
-- `heredai-worker` debe tener **una sola instancia**: lleva dentro el planificador y,
-  con dos, las tareas programadas se ejecutarían dos veces.
+- `heredai-api` debe tener **una sola instancia**: lleva dentro el trabajador y el
+  planificador (`backend/start-render-free.sh`) y, con dos, las tareas programadas se
+  ejecutarían dos veces.

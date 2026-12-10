@@ -1,39 +1,26 @@
-# Render Blueprint de HEREDAI (ver docs/DESPLIEGUE.md).
-# Crea en Frankfurt: la API (FastAPI), el trabajador de tareas con el planificador
-# incluido (Celery worker -B) y un Redis privado para las colas.
+# Render Blueprint de HEREDAI (ver docs/DESPLIEGUE.md). PLAN GRATUITO.
+# Crea en Frankfurt:
+#   - heredai-api: un único servicio web gratuito que ejecuta la API (FastAPI) y, en el
+#     mismo servicio, el trabajador de tareas con el planificador (Celery worker -B);
+#     ver backend/start-render-free.sh. Se duerme tras 15 min sin uso y tarda ~1 min
+#     en despertar; mientras duerme no corren tareas programadas.
+#   - heredai-redis: Redis gratuito y privado para las colas (sin persistencia).
 # La base de datos y los archivos están en Supabase (proyecto propio de HEREDAI).
 # Los valores con `sync: false` los pide Render al crear el Blueprint: se copian del
 # `.env` local y de Supabase; nunca se escriben en este archivo.
+# Para pasar a un plan de pago (siempre encendido), cambiar `plan` a starter.
 
 services:
   - type: web
     name: heredai-api
     runtime: python
     region: frankfurt
-    plan: starter
+    plan: free
+    numInstances: 1
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    # Las migraciones NO se aplican al arrancar: se aplican a mano en Supabase.
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: bash start-render-free.sh
     healthCheckPath: /api/health
-    envVars:
-      - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: heredai-redis
-          property: connectionString
-      - fromGroup: heredai-config
-
-  - type: worker
-    name: heredai-worker
-    runtime: python
-    region: frankfurt
-    plan: starter
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    # -B: el planificador (beat) va dentro del trabajador, así basta un solo servicio.
-    # Debe haber UNA sola instancia de este servicio (si no, las tareas programadas se duplican).
-    startCommand: celery -A app.workers.celery_app worker -B -Q default,crawl -c 2 --loglevel=INFO --schedule /tmp/celerybeat-schedule
     envVars:
       - key: REDIS_URL
         fromService:
