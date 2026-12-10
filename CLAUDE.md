@@ -98,8 +98,8 @@ Primer arranque con la BD vacía: se encola la importación de los 8.132 municip
 
 ## Pendiente
 
-1. Añadir HTTPS automático (p. ej. Caddy) a `docker-compose.yml` para producción.
-2. Desplegar en un VPS en España (4 vCPU, 8 GB, ≥80 GB, Ubuntu 24.04) y probar
-   `docker compose up -d --build` de principio a fin (no se pudo probar sin Docker).
-3. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
-4. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.
+1. Desplegar en internet según `docs/DESPLIEGUE.md`: Render (Frankfurt, `render.yaml`: API,
+   worker con beat `-B` y Redis) + Netlify (`netlify.toml`, web) + Supabase (BD y Storage).
+   Sin Docker. El worker debe tener una sola instancia.
+2. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
+3. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.

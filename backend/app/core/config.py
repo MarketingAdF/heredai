@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     s3_access_key: str = ""
     s3_secret_key: str = ""
     s3_region: str = "eu-south-2"
+    # Supabase Storage (S3 compatible) exige direcciones «path-style»: S3_FORCE_PATH_STYLE=true.
+    # Cabecera de cifrado del lado servidor solo si el proveedor la admite (p. ej. «AES256»
+    # en AWS); Supabase y MinIO sin KMS la rechazan y ya cifran en reposo.
+    s3_force_path_style: bool = False
+    s3_server_side_encryption: str = ""
     max_upload_mb: int = 25
 
     # Fuentes externas

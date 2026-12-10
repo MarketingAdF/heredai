@@ -1,0 +1,105 @@
+# Render Blueprint de HEREDAI (ver docs/DESPLIEGUE.md).
+# Crea en Frankfurt: la API (FastAPI), el trabajador de tareas con el planificador
+# incluido (Celery worker -B) y un Redis privado para las colas.
+# La base de datos y los archivos están en Supabase (proyecto propio de HEREDAI).
+# Los valores con `sync: false` los pide Render al crear el Blueprint: se copian del
+# `.env` local y de Supabase; nunca se escriben en este archivo.
+
+services:
+  - type: web
+    name: heredai-api
+    runtime: python
+    region: frankfurt
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Las migraciones NO se aplican al arrancar: se aplican a mano en Supabase.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: heredai-redis
+          property: connectionString
+      - fromGroup: heredai-config
+
+  - type: worker
+    name: heredai-worker
+    runtime: python
+    region: frankfurt
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # -B: el planificador (beat) va dentro del trabajador, así basta un solo servicio.
+    # Debe haber UNA sola instancia de este servicio (si no, las tareas programadas se duplican).
+    startCommand: celery -A app.workers.celery_app worker -B -Q default,crawl -c 2 --loglevel=INFO --schedule /tmp/celerybeat-schedule
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: heredai-redis
+          property: connectionString
+      - fromGroup: heredai-config
+
+  - type: keyvalue
+    name: heredai-redis
+    region: frankfurt
+    plan: free
+    maxmemoryPolicy: noeviction
+    # Solo accesible desde los servicios de Render (sin acceso desde internet).
+    ipAllowList: []
+
+envVarGroups:
+  - name: heredai-config
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13"
+      - key: ENVIRONMENT
+        value: production
+      # Base de datos (Supabase, Session pooler) — copiar de .env
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "2"
+      - key: MIGRATE_ON_START
+        value: "false"
+      # Seguridad — copiar SECRET_KEY y FIELD_ENCRYPTION_KEY EXACTAMENTE del .env local
+      # (si cambian, los datos cifrados y las sesiones ya creadas dejan de valer)
+      - key: SECRET_KEY
+        sync: false
+      - key: FIELD_ENCRYPTION_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Dirección pública de la web en Netlify, p. ej. https://heredai.netlify.app
+      - key: CORS_ORIGINS
+        sync: false
+      # Archivos: Supabase Storage (S3 compatible), bucket privado «heredai»
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET
+        value: heredai
+      - key: S3_REGION
+        value: eu-central-1
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      # Fuentes públicas
+      - key: HTTP_USER_AGENT
+        sync: false
+      - key: SCHEDULER_TIMEZONE
+        value: Europe/Madrid
+      - key: AUTO_IMPORT_ON_FIRST_RUN
+        value: "true"

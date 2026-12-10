@@ -15,6 +15,7 @@ class Storage:
         self._s3 = None
         if self.s.storage_backend == "s3":
             import boto3
+            from botocore.config import Config
 
             self._s3 = boto3.client(
                 "s3",
@@ -22,6 +23,7 @@ class Storage:
                 aws_access_key_id=self.s.s3_access_key or None,
                 aws_secret_access_key=self.s.s3_secret_key or None,
                 region_name=self.s.s3_region,
+                config=Config(s3={"addressing_style": "path"}) if self.s.s3_force_path_style else None,
             )
 
     def put(self, data: bytes, filename: str, content_type: str, prefix: str = "uploads") -> tuple[str, str]:
@@ -29,7 +31,8 @@ class Storage:
         ext = Path(filename).suffix.lower()[:10]
         key = f"{prefix}/{sha[:2]}/{uuid.uuid4().hex}{ext}"
         if self._s3:
-            self._s3.put_object(Bucket=self.s.s3_bucket, Key=key, Body=data, ContentType=content_type, ServerSideEncryption="AES256")
+            extra = {"ServerSideEncryption": self.s.s3_server_side_encryption} if self.s.s3_server_side_encryption else {}
+            self._s3.put_object(Bucket=self.s.s3_bucket, Key=key, Body=data, ContentType=content_type, **extra)
         else:
             p = Path(self.s.storage_local_path) / key
             p.parent.mkdir(parents=True, exist_ok=True)
