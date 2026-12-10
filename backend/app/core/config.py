@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
-    app_name: str = "Inmobiliaria Intelligence Spain"
+    app_name: str = "HEREDAI"
     environment: str = "development"
 
     database_url: str = "postgresql+psycopg://inmo:inmo@localhost:5432/inmo"
@@ -26,14 +26,14 @@ class Settings(BaseSettings):
     storage_backend: str = "local"
     storage_local_path: str = "./storage"
     s3_endpoint_url: str = ""
-    s3_bucket: str = "inmo-intel"
+    s3_bucket: str = "heredai"
     s3_access_key: str = ""
     s3_secret_key: str = ""
     s3_region: str = "eu-south-2"
     max_upload_mb: int = 25
 
     # Fuentes externas
-    http_user_agent: str = "InmobiliariaIntelligence/0.1 (+contacto en la configuracion del despliegue)"
+    http_user_agent: str = "HEREDAI/0.1 (+contacto en la configuracion del despliegue)"
     http_timeout_s: float = 40.0
     catastro_min_interval_s: float = 1.0  # pausa mínima entre peticiones al Catastro
     ign_min_interval_s: float = 0.5

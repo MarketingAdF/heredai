@@ -37,7 +37,7 @@ export default function EvidenceTab({ c, reload }: { c: CaseDetail; reload: () =
         </div>
         <ErrorBox error={ai.error} />
         {ai.summary && <Notice tone="ok">{ai.summary}</Notice>}
-        <p className="mb-3 text-xs text-slate-500">El análisis de imagen usa la ortofoto PNOA y un modelo multimodal; solo valora indicios exteriores, nunca afirma abandono. Requiere ANTHROPIC_API_KEY y presupuesto «ia» autorizado.</p>
+        <p className="mb-3 text-xs text-slate-500">El análisis de imagen usa la ortofoto PNOA y un modelo multimodal; solo valora indicios exteriores, nunca afirma que la vivienda esté en desuso. Requiere ANTHROPIC_API_KEY y presupuesto «ia» autorizado.</p>
         {c.evidences.length === 0 ? <Empty title="Sin evidencias registradas" /> : (
           <div className="space-y-2">
             {c.evidences.map((e) => (

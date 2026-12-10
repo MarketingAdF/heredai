@@ -60,7 +60,7 @@ app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
     description=(
-        "API de la plataforma de detección, investigación y gestión de oportunidades inmobiliarias. "
+        "API de HEREDAI: detección e investigación de viviendas en desuso en España y gestión de oportunidades. "
         "Solo usa fuentes públicas o vías legítimas; los datos protegidos se gestionan mediante tareas "
         "con intervención humana. Documentación interactiva en /docs."
     ),

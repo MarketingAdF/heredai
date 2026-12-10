@@ -10,7 +10,7 @@ credenciales**. Solo hace falta configurar lo siguiente en `.env`.
 | `SECRET_KEY` | `python -c "import secrets;print(secrets.token_urlsafe(48))"` |
 | `FIELD_ENCRYPTION_KEY` | `python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())"` — **guárdala en lugar seguro**: sin ella no se pueden descifrar los NIF guardados. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Las eliges tú; se crean en el primer arranque. Después, cambia la contraseña desde **Ajustes**. |
-| `HTTP_USER_AGENT` | Identificación honesta de la aplicación ante las fuentes públicas, con un contacto real, p. ej. `InmobiliariaIntelligence/0.1 (+contacto: datos@tu-dominio.es)`. |
+| `HTTP_USER_AGENT` | Identificación honesta de la aplicación ante las fuentes públicas, con un contacto real, p. ej. `HEREDAI/0.1 (+contacto: datos@tu-dominio.es)`. |
 
 ## Opcionales (generan coste; desactivadas hasta que las configures)
 

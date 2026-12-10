@@ -38,7 +38,7 @@ class Parcel(TimestampMixin, Base):
     process_status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     discard_reason: Mapped[str | None] = mapped_column(String(200))
-    # Índice A (abandono) - separado del interés comercial
+    # Índice A (desuso de la vivienda) - separado del interés comercial
     abandonment_score: Mapped[float | None] = mapped_column(Float, index=True)
     abandonment_level: Mapped[str | None] = mapped_column(String(30), index=True)
     abandonment_confidence: Mapped[float | None] = mapped_column(Float)

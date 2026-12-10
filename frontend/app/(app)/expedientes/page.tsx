@@ -71,7 +71,7 @@ export default function CasesPage() {
           <select className="input w-56" value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="actualizados">Actualizados recientemente</option>
             <option value="recientes">Más recientes</option>
-            <option value="abandono">Índice de abandono</option>
+            <option value="abandono">Índice de desuso</option>
             <option value="complejidad">Complejidad legal</option>
             <option value="interes">Interés comercial</option>
             <option value="seguimiento">Próximo seguimiento</option>

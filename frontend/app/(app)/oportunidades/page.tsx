@@ -8,7 +8,7 @@ import CaseCard from "@/components/CaseCard";
 import { Empty, ErrorBox, PageHeader, Spinner } from "@/components/ui";
 
 const SORTS: [string, string][] = [
-  ["abandono", "Mayor probabilidad de abandono"],
+  ["abandono", "Mayor probabilidad de desuso"],
   ["complejidad", "Mayor complejidad legal"],
   ["interes", "Mayor interés comercial"],
   ["investigacion", "Mayor avance de investigación"],
@@ -44,7 +44,7 @@ export default function OpportunitiesPage() {
     <>
       <PageHeader
         title="Bandeja de oportunidades"
-        subtitle="Tres índices independientes: A · probabilidad de abandono, B · complejidad legal, C · interés comercial. Solo expedientes reales del CRM."
+        subtitle="Tres índices independientes: A · probabilidad de desuso de la vivienda, B · complejidad legal, C · interés comercial. Solo expedientes reales del CRM."
       />
       <div className="panel mb-5 flex flex-wrap items-end gap-3 p-3">
         <SlidersHorizontal className="mb-2 h-4 w-4 text-slate-400" />
@@ -69,7 +69,7 @@ export default function OpportunitiesPage() {
           </select>
         </label>
         <label className="w-44">
-          <span className="label mb-1 block">Abandono mínimo: {minA}</span>
+          <span className="label mb-1 block">Desuso mínimo: {minA}</span>
           <input type="range" min={0} max={100} step={5} value={minA} onChange={(e) => setMinA(+e.target.value)} className="w-full accent-brand-600" />
         </label>
         <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" className="accent-brand-600" checked={succ} onChange={(e) => setSucc(e.target.checked)} /> Sucesión pendiente</label>

@@ -24,7 +24,7 @@ const KPI: [string, string][] = [
   ["parcels_detected", "Parcelas detectadas"],
   ["parcels_processed", "Parcelas procesadas"],
   ["parcels_pending", "Parcelas pendientes"],
-  ["possible_abandoned", "Posibles viviendas abandonadas"],
+  ["possible_abandoned", "Posibles viviendas en desuso"],
   ["cases", "Expedientes"],
   ["owners_identified", "Titulares identificados"],
   ["successions_pending", "Sucesiones pendientes"],

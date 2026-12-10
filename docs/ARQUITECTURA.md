@@ -32,7 +32,7 @@ Migraciones: Alembic (`backend/alembic`). Documentación interactiva de la API: 
    concéntricos de ancho configurable alrededor del centro (CartoCiudad: población
    principal), y cada anillo en **sectores**; las celdas se ordenan del centro a la periferia.
 2. Cada noche, `rastreo_diario` procesa las siguientes N celdas de cada municipio activo:
-   parcelas y edificios INSPIRE del recuadro → filtro residencial → índice de abandono →
+   parcelas y edificios INSPIRE del recuadro → filtro residencial (HEREDAI solo trabaja con viviendas) → índice de desuso →
    expediente automático solo si supera el umbral.
 3. El progreso (celdas, parcelas, tiempo medio, ETA) se guarda y se ve en **Rastreo**;
    el orden y la prioridad se pueden cambiar, y las celdas con error se reintentan.
@@ -54,7 +54,7 @@ Migraciones: Alembic (`backend/alembic`). Documentación interactiva de la API: 
 
 ## Índices (tres puntuaciones separadas, 0–100)
 
-- **A – Abandono**: estado de conservación catastral, antigüedad, análisis de imagen
+- **A – Desuso de la vivienda**: estado de conservación catastral, antigüedad, análisis de imagen
   ponderado por su confianza y visitas presenciales (prevalecen). Sin datos →
   «pendiente de revisión». Con solo datos catastrales la confianza se limita a 0,35.
 - **B – Complejidad jurídica**: situación del titular y de la sucesión, número de titulares,

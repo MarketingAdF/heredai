@@ -28,6 +28,7 @@
 | 10/12/2026 | CartoCiudad | Referencias forales tratadas como RC del Catastro común | Formato distinto (p. ej. Álava, 11 dígitos) | Se separan en `foral_ref` |
 | 10/12/2026 | Fuentes | BOE marcado como «degradado» (HTTP 400) | La API exige cabecera `Accept` y el sumario del día puede no existir aún | Cabecera añadida y búsqueda en días anteriores |
 | 10/12/2026 | Instalación | En una base de datos nueva no se importaban municipios ni se activaban León y Lugo | Paso manual no automatizado | Importación automática en el primer arranque + activación de las zonas iniciales |
+| 10/12/2026 | Mapa | Un fallo puntual de teselas del Catastro mostraba «No se pudo cargar la vista» con la URL desbordando | La comprobación de error de estilo coincidía con `STYLES=` en la URL de la tesela | Los fallos de teselas se distinguen por su fuente y muestran un aviso breve y descartable |
 
 ## Incidencias externas conocidas
 

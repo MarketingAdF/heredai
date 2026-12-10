@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import {
-  Activity, BarChart3, Bot, Coins, Database, FileText, Inbox, Layers, LogOut, Map, Menu, Radar, Scale, Settings, X,
+  BarChart3, Bot, Coins, Database, FileText, House, Inbox, Layers, LogOut, Map, Menu, Radar, Scale, Settings, X,
 } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/api";
 import { UserContext } from "@/lib/hooks";
@@ -77,11 +77,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <aside className="flex h-full w-64 flex-col bg-slate-950 py-4">
       <div className="mb-5 flex items-center gap-2.5 px-5">
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-600/30">
-          <Activity className="h-4 w-4" />
+          <House className="h-4 w-4" />
         </div>
         <div className="leading-tight">
-          <div className="text-sm font-semibold text-white">Inmobiliaria</div>
-          <div className="text-[11px] text-slate-400">Intelligence Spain</div>
+          <div className="text-sm font-semibold tracking-wide text-white">HEREDAI</div>
+          <div className="text-[11px] text-slate-400">Viviendas en desuso</div>
         </div>
       </div>
       {nav}

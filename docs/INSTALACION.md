@@ -65,7 +65,7 @@ Importante: el worker debe escuchar las colas `default` y `crawl` (`-Q default,c
 # Backend: crea una base de datos de pruebas separada (nunca usa la de trabajo)
 sudo -u postgres psql -c "CREATE DATABASE inmo_test OWNER inmo;"
 sudo -u postgres psql -d inmo_test -c "CREATE EXTENSION postgis;"
-cd backend && .venv/bin/pytest -q          # 42 pruebas
+cd backend && .venv/bin/pytest -q          # 44 pruebas
 
 # Frontend
 cd frontend

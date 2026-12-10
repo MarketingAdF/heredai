@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, Lock } from "lucide-react";
+import { House, Lock } from "lucide-react";
 import { login } from "@/lib/api";
 import { ErrorBox, Spinner } from "@/components/ui";
 
@@ -33,11 +33,11 @@ export default function LoginPage() {
       <form onSubmit={submit} className="relative w-full max-w-sm rounded-3xl border border-white/10 bg-white/[0.04] p-8 shadow-2xl backdrop-blur-xl">
         <div className="mb-8 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white">
-            <Activity className="h-5 w-5" />
+            <House className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-semibold text-white">Inmobiliaria Intelligence</div>
-            <div className="text-xs text-slate-400">Investigación territorial · España</div>
+            <div className="font-semibold tracking-wide text-white">HEREDAI</div>
+            <div className="text-xs text-slate-400">Viviendas en desuso · España</div>
           </div>
         </div>
         <label className="mb-1 block text-xs font-medium text-slate-300">Correo</label>

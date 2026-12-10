@@ -1,10 +1,10 @@
-"""Análisis de imágenes con IA multimodal (Claude) para indicios físicos de abandono.
+"""Análisis de imágenes con IA multimodal (Claude) para indicios físicos de desuso de viviendas.
 
 - Imagen: recorte de la ortofoto PNOA (IGN, WMS oficial) centrado en la parcela.
   Opcionalmente, fotografías propias subidas al expediente.
 - Salida JSON estructurada (output_config.format) y validada.
 - Coste estimado registrado en `cost_entries`; sin presupuesto autorizado NO se ejecuta.
-- La IA describe indicios observables; NUNCA concluye que un inmueble está abandonado.
+- La IA describe indicios observables; NUNCA concluye que una vivienda está en desuso.
 """
 from __future__ import annotations
 
@@ -56,10 +56,10 @@ SCHEMA = {
 
 PROMPT = (
     "Eres un analista de imagen aérea. Analiza la ortofoto (vista cenital) de una parcela catastral "
-    "española. Describe únicamente indicios físicos VISIBLES de falta de mantenimiento: tejados "
+    "española con uso residencial. Describe únicamente indicios físicos VISIBLES de falta de mantenimiento: tejados "
     "hundidos o con huecos, vegetación que invade construcciones o patios, construcciones parcialmente "
     "derruidas, parcela sin cuidar, o discrepancias entre lo construido y la huella catastral indicada. "
-    "No afirmes que el inmueble está abandonado ni vacío: solo indicios observables. Si la imagen no "
+    "No afirmes que la vivienda está en desuso, abandonada ni vacía: solo indicios observables. Si la imagen no "
     "permite valorar (sombras, resolución, árboles), marca image_usable=false y baja la confianza. "
     "Datos catastrales públicos de contexto: {ctx}"
 )

@@ -70,14 +70,14 @@ export default function SummaryTab({ c, reload }: { c: CaseDetail; reload: () =>
         <section className="panel p-5">
           <h3 className="mb-3 font-semibold">Índices</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <ScoreBar label="A · Probabilidad de abandono" value={c.scores.abandonment} color="#ef4444" sub={`Confianza ${c.scores.abandonment_confidence !== null ? Math.round((c.scores.abandonment_confidence ?? 0) * 100) + " %" : "—"}`} />
+            <ScoreBar label="A · Probabilidad de desuso" value={c.scores.abandonment} color="#ef4444" sub={`Confianza ${c.scores.abandonment_confidence !== null ? Math.round((c.scores.abandonment_confidence ?? 0) * 100) + " %" : "—"}`} />
             <ScoreBar label="B · Complejidad legal" value={c.scores.legal_complexity} color="#8b5cf6" />
             <ScoreBar label="C · Interés comercial" value={c.scores.commercial} color="#10b981" />
             <ScoreBar label="Avance de la investigación" value={c.scores.research} color="#3b82f6" />
           </div>
           {p && p.abandonment.factors.length > 0 && (
             <div className="mt-4 space-y-1.5">
-              <div className="label">Factores del índice de abandono</div>
+              <div className="label">Factores del índice de desuso</div>
               {p.abandonment.factors.map((f, i) => (
                 <div key={i} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-1.5 text-xs">
                   <span><b>+{f.points}</b> · {f.description}</span>
@@ -86,7 +86,7 @@ export default function SummaryTab({ c, reload }: { c: CaseDetail; reload: () =>
               ))}
             </div>
           )}
-          <p className="mt-3 text-[11px] text-slate-500">Los índices son orientativos y no constituyen una decisión jurídica. El abandono solo se considera acreditado tras verificación.</p>
+          <p className="mt-3 text-[11px] text-slate-500">Los índices son orientativos y no constituyen una decisión jurídica. El desuso de una vivienda solo se considera acreditado tras verificación.</p>
         </section>
 
         <section className="panel p-5">

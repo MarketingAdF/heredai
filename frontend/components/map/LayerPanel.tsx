@@ -65,7 +65,7 @@ export default function LayerPanel({
               </div>
             ))}
           </div>
-          <div className="label mb-1.5 mt-3">Indicios de abandono</div>
+          <div className="label mb-1.5 mt-3">Indicios de desuso</div>
           <div className="grid grid-cols-1 gap-1 pb-2">
             {Object.entries(LEVEL_LABELS).map(([k, l]) => (
               <div key={k} className={clsx("flex items-center gap-2 text-[11px] text-slate-600")}>

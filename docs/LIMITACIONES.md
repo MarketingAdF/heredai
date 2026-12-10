@@ -24,10 +24,10 @@
 4. **Catastros forales** (País Vasco y Navarra, 524 municipios): pendientes de conector. Se
    muestran como «Foral – pendiente» y el rastreo los omite con ese motivo.
 
-5. **Índice de abandono** basado, sin IA ni visitas, solo en el estado de conservación
+5. **Índice de desuso** basado, sin IA ni visitas, solo en el estado de conservación
    catastral y la antigüedad. El Catastro marca muy pocos edificios como «declined/ruin», por
    lo que la mayoría de parcelas quedan en «sin indicios» o «pendiente de revisión» hasta que
-   haya análisis de imagen o visita. Es intencionado: la plataforma no declara abandono a
+   haya análisis de imagen o visita. Es intencionado: la plataforma no declara una vivienda en desuso a
    partir de datos exteriores.
 
 6. **IA y búsqueda web** implementadas pero sin probar contra los servicios reales: no hay

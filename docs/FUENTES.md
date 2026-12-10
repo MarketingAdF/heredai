@@ -40,7 +40,7 @@ generan tareas para que una persona los solicite por el cauce oficial y aporte e
 
 | Servicio | Uso | Coste | Estado | Activación |
 |---|---|---|---|---|
-| **Claude (Anthropic)** | Análisis multimodal de ortofotos y fotos propias: describe indicios visibles; nunca concluye abandono | Pago por uso (Opus 5.5: 4 $/20 $ por millón de tokens de entrada/salida) | No configurada | `ANTHROPIC_API_KEY` + presupuesto autorizado en **Costes** |
+| **Claude (Anthropic)** | Análisis multimodal de ortofotos y fotos propias: describe indicios visibles; nunca concluye que una vivienda esté en desuso | Pago por uso (Opus 5.5: 4 $/20 $ por millón de tokens de entrada/salida) | No configurada | `ANTHROPIC_API_KEY` + presupuesto autorizado en **Costes** |
 | **Brave Search API** | Búsqueda de canales profesionales/publicados de titulares ya acreditados documentalmente | Plan gratuito limitado / pago | No configurada | `BRAVE_SEARCH_API_KEY` + presupuesto; solo bajo petición con base legal |
 
 ## Catastros forales (pendiente)

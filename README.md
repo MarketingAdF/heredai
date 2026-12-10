@@ -1,9 +1,12 @@
-# Inmobiliaria Intelligence Spain
+# HEREDAI
 
-Plataforma web para detectar viviendas con posibles indicios de abandono en España,
-identificar su referencia catastral, investigar la titularidad **por vías legítimas**,
-documentar situaciones hereditarias y gestionar las oportunidades en un CRM propio.
+**HEREDAI** es una plataforma web centrada exclusivamente en **viviendas en desuso** en
+España: las detecta con datos públicos, identifica su referencia catastral, investiga la
+titularidad **por vías legítimas**, documenta situaciones hereditarias y gestiona las
+oportunidades en un CRM propio.
 
+- Solo viviendas: el rastreo descarta automáticamente las parcelas sin uso residencial y
+  no se pueden abrir expedientes sobre ellas.
 - Mapa de toda España desde el primer día (8.132 municipios, límites oficiales del IGN).
 - Zonas iniciales de investigación: **León capital (INE 24089)** y **Lugo capital (INE 27028)**.
   Se activa cualquier otro municipio con un clic, sin reconstruir nada.
@@ -28,7 +31,7 @@ documentar situaciones hereditarias y gestionar las oportunidades en un CRM prop
 | 12 | Ver en el mapa las parcelas investigadas | ✅ Capas de parcelas y expedientes con agrupación |
 
 Además: CRM con 16 etapas editables, bandeja de oportunidades con tres índices separados
-(abandono, complejidad jurídica, comercial), motor de titularidad y herencias con niveles
+(desuso de la vivienda, complejidad jurídica, interés comercial), motor de titularidad y herencias con niveles
 de evidencia, tareas legales guiadas, panel con estadísticas reales, automatizaciones con
 historial, informe diario exportable (Markdown/CSV), control de costes con presupuestos,
 registro de fuentes y auditoría.
@@ -69,7 +72,7 @@ docker-compose.yml  PostGIS, Redis, MinIO, API, worker, beat y frontend
 
 ## Pruebas
 
-- Backend: 42 pruebas (`cd backend && .venv/bin/pytest -q`). Los analizadores se prueban
+- Backend: 44 pruebas (`cd backend && .venv/bin/pytest -q`). Los analizadores se prueban
   con **respuestas reales** del Catastro, IGN y CartoCiudad guardadas con su URL y fecha
   (`backend/tests/fixtures/MANIFEST.json`). Las pruebas de integración usan una base de
   datos separada.

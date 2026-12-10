@@ -143,3 +143,21 @@ def test_audit_log_records_actions(client, case):
     items = log["items"] if isinstance(log, dict) else log
     actions = {a["action"] for a in items}
     assert {"login", "crear", "titularidad", "tarea"} <= actions
+
+
+def test_only_homes_non_residential_rejected(client):
+    """HEREDAI solo gestiona viviendas: no se abren expedientes sobre parcelas no residenciales."""
+    from app.core.db import SessionLocal
+    from app.models import Parcel
+
+    rc = "9396306TN8199N"  # RC real; aquí se marca como no residencial solo dentro de la BD de pruebas
+    with SessionLocal() as db:
+        db.add(Parcel(cadastral_ref=rc, source="test", raw={}, abandonment_factors=[], is_residential=False))
+        db.commit()
+    r = client.post("/api/cases", json={"cadastral_ref": rc})
+    assert r.status_code == 422
+    assert "solo gestiona viviendas" in r.json()["detail"]
+
+
+def test_app_name(client):
+    assert client.get("/api/health").json()["app"] == "HEREDAI"

@@ -105,7 +105,7 @@ def to_csv(data: dict) -> str:
         if not isinstance(v, (list, dict)):
             w.writerow([k, v])
     w.writerow([])
-    w.writerow(["oportunidad", "titulo", "estado", "interes_comercial", "indicios_abandono"])
+    w.writerow(["oportunidad", "titulo", "estado", "interes_comercial", "indicios_desuso"])
     for o in data.get("priority_opportunities", []):
         w.writerow([o["code"], o["title"], o["stage"], o["commercial_score"], o["abandonment_level"]])
     return buf.getvalue()

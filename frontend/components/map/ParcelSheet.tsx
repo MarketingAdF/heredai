@@ -124,7 +124,7 @@ export default function ParcelSheet({
 
             <section>
               <div className="mb-2 flex items-center justify-between">
-                <div className="label">Indicios de abandono</div>
+                <div className="label">Indicios de desuso</div>
                 <LevelBadge level={p.abandonment.level} />
               </div>
               <div className="flex items-baseline gap-3">
@@ -147,7 +147,7 @@ export default function ParcelSheet({
                 </ul>
               )}
               <p className="mt-2 text-[11px] leading-snug text-slate-500">
-                Índice orientativo calculado solo con datos públicos. No acredita abandono: requiere verificación (visita, imágenes, documentación).
+                Índice orientativo calculado solo con datos públicos. No acredita que la vivienda esté en desuso: requiere verificación (visita, imágenes, documentación).
               </p>
             </section>
 
@@ -209,6 +209,10 @@ export default function ParcelSheet({
             <Link href={`/expedientes/${p.case_id}`} className="btn-primary flex-1">
               Abrir expediente <ChevronRight className="h-4 w-4" />
             </Link>
+          ) : p.is_residential === false ? (
+            <div className="flex-1 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-600">
+              HEREDAI solo gestiona viviendas: el Catastro registra esta parcela con uso no residencial.
+            </div>
           ) : (
             <button className="btn-brand flex-1" disabled={creating || !can(user, "agent")} onClick={() => onCreateCase(p)}>
               {creating ? <Spinner className="h-4 w-4 text-white" /> : <FilePlus2 className="h-4 w-4" />} Crear ficha

@@ -1,14 +1,14 @@
 """Tres índices SEPARADOS (nunca se mezclan):
 
-A. Índice de indicios de abandono (0-100) + nivel + confianza.
+A. Índice de indicios de desuso de la vivienda (0-100) + nivel + confianza.
 B. Índice de complejidad jurídica pendiente de comprobar (0-100).
 C. Índice de interés comercial (0-100).
 
 Además, una puntuación de avance de la investigación (0-100).
 
 Reglas de prudencia:
-- Un indicio físico no equivale a abandono; una vivienda vacía no está necesariamente
-  abandonada. El nivel indica "indicios", nunca una conclusión.
+- Un indicio físico no equivale a desuso; una vivienda con aspecto descuidado puede
+  estar habitada. El nivel indica "indicios", nunca una conclusión.
 - Sin evidencia visual o de visita, la confianza se mantiene baja y se marca revisión.
 - La ausencia de información nunca suma como indicio de fallecimiento o sucesión.
 """
