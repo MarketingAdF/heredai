@@ -21,3 +21,6 @@ heredai.bundle
 heredai-codigo.zip
 # Volcados locales de Redis
 dump.rdb
+
+# Página de revisión de diseño (artefacto, no forma parte de la app)
+revision-diseno/
