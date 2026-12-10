@@ -75,7 +75,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   const side = (
-    <aside className="flex h-full w-64 flex-col bg-verde py-5">
+    <aside className="flex h-full w-64 flex-col bg-principal py-5">
       <div className="mb-6 px-5">
         <HeredaiLogo className="h-6 w-auto text-areia" />
         <div className="mt-2 text-[11px] text-bege">Viviendas en desuso</div>

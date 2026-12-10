@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 /** Barras verticales de una sola serie (un tono, sin leyenda), con tooltip y vista de tabla. */
-export function DailyBars({ data, valueKey, label, color = "#353524" }: { data: Array<Record<string, number | string>>; valueKey: string; label: string; color?: string }) {
+export function DailyBars({ data, valueKey, label, color = "var(--color-principal)" }: { data: Array<Record<string, number | string>>; valueKey: string; label: string; color?: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const max = Math.max(1, ...data.map((d) => Number(d[valueKey]) || 0));
@@ -49,7 +49,7 @@ export function HBars({ rows }: { rows: { label: string; value: number; color?: 
       {rows.map((r) => (
         <div key={r.label} className="grid grid-cols-[minmax(0,10rem)_1fr_2.5rem] items-center gap-2 text-xs" title={`${r.label}: ${r.value}`}>
           <span className="truncate text-slate-600">{r.label}</span>
-          <div className="h-2.5 rounded-full bg-slate-100"><div className="h-2.5 rounded-full" style={{ width: `${(r.value / max) * 100}%`, minWidth: r.value ? 4 : 0, background: r.color ?? "#353524" }} /></div>
+          <div className="h-2.5 rounded-full bg-slate-100"><div className="h-2.5 rounded-full" style={{ width: `${(r.value / max) * 100}%`, minWidth: r.value ? 4 : 0, background: r.color ?? "var(--color-principal)" }} /></div>
           <span className="text-right font-medium tabular-nums text-slate-800">{r.value}</span>
         </div>
       ))}

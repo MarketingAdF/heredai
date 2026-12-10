@@ -29,7 +29,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen bg-areia lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <section className="relative flex flex-col justify-between overflow-hidden bg-verde px-8 py-10 text-areia lg:px-14 lg:py-14">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-principal px-8 py-10 text-areia lg:px-14 lg:py-14">
         <HeredaiMark className="pointer-events-none absolute -bottom-16 -right-24 h-[420px] w-auto text-areia/[0.06] lg:h-[560px]" />
         <HeredaiLogo className="relative h-9 w-auto lg:h-11" />
         <div className="relative mt-16 max-w-md lg:mt-0">

@@ -78,7 +78,7 @@ export default function CrawlPage() {
           const s = m.stats;
           const pct = s.cells_total ? ((s.cells_done ?? 0) / s.cells_total) * 100 : 0;
           return (
-            <button key={m.ine_code} onClick={() => setSel(m.ine_code)} className={`panel p-5 text-left transition ${sel === m.ine_code ? "ring-2 ring-verde" : "hover:shadow-md"}`}>
+            <button key={m.ine_code} onClick={() => setSel(m.ine_code)} className={`panel p-5 text-left transition ${sel === m.ine_code ? "ring-2 ring-principal" : "hover:shadow-md"}`}>
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-lg font-semibold">{m.name}</div>

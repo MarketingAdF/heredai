@@ -1,23 +1,60 @@
 "use client";
-import { useState } from "react";
-import { Plus, Save } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Plus, Save } from "lucide-react";
 import { api } from "@/lib/api";
 import { can, useApi, useUser } from "@/lib/hooks";
 import type { Stage, User } from "@/lib/types";
 import { fmtDateTime, ROLE_LABELS } from "@/lib/format";
 import { ErrorBox, Field, Modal, Notice, PageHeader, Spinner } from "@/components/ui";
+import { getTheme, setTheme, THEMES, type ThemeId } from "@/lib/theme";
 
 export default function SettingsPage() {
   const user = useUser();
-  if (!can(user, "admin")) return <><PageHeader title="Ajustes" /><Notice tone="info">Solo los administradores pueden gestionar usuarios y estados.</Notice></>;
+  if (!can(user, "admin")) return <><PageHeader title="Ajustes" /><div className="mb-5"><Appearance /></div><Notice tone="info">Solo los administradores pueden gestionar usuarios y estados.</Notice></>;
   return (
     <>
-      <PageHeader title="Ajustes" subtitle="Usuarios, permisos y estados del CRM." />
+      <PageHeader title="Ajustes" subtitle="Apariencia, usuarios, permisos y estados del CRM." />
+      <div className="mb-5"><Appearance /></div>
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Users />
         <Stages />
       </div>
     </>
+  );
+}
+
+function Appearance() {
+  const [tema, setTema] = useState<ThemeId>("verde");
+  useEffect(() => setTema(getTheme()), []);
+  return (
+    <section className="panel p-5">
+      <h3 className="font-semibold">Apariencia</h3>
+      <p className="mb-4 mt-1 text-sm text-slate-500">Color principal de la interfaz. Se guarda en este navegador.</p>
+      <div className="grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Color principal">
+        {THEMES.map((t) => {
+          const on = tema === t.id;
+          return (
+            <button
+              key={t.id}
+              role="radio"
+              aria-checked={on}
+              onClick={() => { setTheme(t.id); setTema(t.id); }}
+              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${on ? "border-principal ring-2 ring-principal" : "border-slate-200 hover:bg-slate-50"}`}
+            >
+              <span className="flex h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200">
+                <span className="w-1/3" style={{ background: t.principal }} />
+                <span className="flex flex-1 items-center justify-center bg-areia"><span className="h-2.5 w-6 rounded" style={{ background: t.acento }} /></span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">{t.label}</span>
+                <span className="block text-xs text-slate-500">{t.hint}</span>
+              </span>
+              {on && <Check className="h-4 w-4 shrink-0 text-principal" />}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

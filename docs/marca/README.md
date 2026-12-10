@@ -27,3 +27,16 @@ es el granate de la muestra, `#4A261C` (confirmado el 10/12/2026).
 Los grises de la interfaz (`slate-*` en Tailwind) se han redefinido en `frontend/app/globals.css`
 como neutros cálidos derivados de la paleta. El mapa conserva sus colores de datos (selección
 azul, parcelas en morado) para que se distingan sobre satélite y cartografía catastral.
+
+## Variantes de color principal
+
+La interfaz usa dos papeles de color, `principal` (barra lateral, acceso, botón secundario,
+gráficos y selección) y `acento` (botón principal). Hay dos variantes, seleccionables en
+**Ajustes › Apariencia** y guardadas por navegador (`localStorage`, clave `heredai.tema`):
+
+| Variante | Principal | Acento |
+|---|---|---|
+| Verde (por defecto) | Verde `#353524` | Vinho `#4A261C` |
+| Granate (en prueba) | Vinho `#4A261C` | Verde `#353524` |
+
+Definidas en `frontend/app/globals.css` (`:root[data-tema="granate"]`) y `frontend/lib/theme.ts`.
