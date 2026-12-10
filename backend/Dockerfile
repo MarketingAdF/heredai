@@ -7,4 +7,4 @@ COPY . .
 RUN useradd -m app && mkdir -p logs storage && chown -R app logs storage
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "if [ \"${MIGRATE_ON_START:-false}\" = \"true\" ]; then alembic upgrade head; fi && uvicorn app.main:app --host 0.0.0.0 --port 8000"]

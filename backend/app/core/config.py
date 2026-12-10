@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     environment: str = "development"
 
     database_url: str = "postgresql+psycopg://inmo:inmo@localhost:5432/inmo"
+    # Conexiones por proceso. Con Supabase (pooler de sesión) hay un límite total de
+    # clientes por plan: backend, worker y beat suman cada uno su propio pool.
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
     redis_url: str = "redis://localhost:6379/0"
 
     # Seguridad

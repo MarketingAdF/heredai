@@ -11,6 +11,29 @@ documentación en español. Usuario final: despacho jurídico (no técnico).
 Único repositorio del proyecto: `https://github.com/MarketingAdF/heredai` (privado, rama `main`).
 Es el `origin` de esta carpeta. No subir a ningún otro repositorio ni tocar otros proyectos.
 
+## Base de datos: Supabase propio (leer `docs/SUPABASE.md`)
+
+- La BD de trabajo es un **proyecto de Supabase exclusivo de HEREDAI** (PostgreSQL + PostGIS),
+  conectado por `DATABASE_URL` (Session pooler) en `.env`. Solo se usa como PostgreSQL:
+  ni API REST, ni Auth, ni claves `anon`/`service_role`.
+- **Prohibido tocar el Supabase del hub de /FUNDACIONES** ni ningún otro proyecto de Supabase.
+  No usar el conector MCP de Supabase de la sesión (está ligado a la cuenta del hub): la BD de
+  HEREDAI solo se modifica con migraciones de Alembic que aplica el usuario.
+- **Cada vez que un cambio toque la BD** (migración nueva en `backend/alembic/versions/`):
+  1. Toda tabla nueva activa RLS en la misma migración (`ENABLE ROW LEVEL SECURITY`, sin políticas).
+  2. **Sin Docker** (decisión del usuario). Generar el SQL de esa migración con Alembic en
+     modo offline (`alembic upgrade <anterior>:<nueva> --sql`, envuelto en `BEGIN; ... COMMIT;`)
+     y guardarlo como `backend/alembic/sql/NNN_<descripcion>.sql` (numeración correlativa;
+     nunca editar uno ya aplicado). Explicar al usuario, paso a paso y en lenguaje no técnico,
+     que lo pegue en **SQL Editor** del proyecto `heredai` de Supabase (`docs/SUPABASE.md` §4).
+  3. Darle la consulta de comprobación (§5) con el resultado esperado (versión nueva, nº de
+     tablas, `tablas_sin_rls = 0` y lo propio de la migración), actualizando §5 si cambia.
+  4. **Pedirle que confirme el resultado** antes de dar el cambio por terminado o seguir con
+     otro que dependa de él.
+- `MIGRATE_ON_START=false`: el backend no migra solo al arrancar.
+- Las pruebas usan un PostGIS local desechable (base `inmo_test`), nunca Supabase. En este
+  ordenador no hay PostgreSQL ni Docker en uso: si no se pueden ejecutar, decirlo.
+
 ## Estructura
 
 - `backend/` – FastAPI (síncrono), SQLAlchemy 2.1 + GeoAlchemy2, PostgreSQL 16 + PostGIS 3.4,
@@ -19,7 +42,7 @@ Es el `origin` de esta carpeta. No subir a ningún otro repositorio ni tocar otr
   Tailwind v4, MapLibre GL 5. Lee `frontend/AGENTS.md` antes de tocar Next.
 - `docs/` – FUENTES (matriz de fuentes), ARQUITECTURA, INSTALACION, CREDENCIALES,
   CUMPLIMIENTO, API, LIMITACIONES, REGISTRO_ERRORES, capturas/.
-- `docker-compose.yml` – PostGIS, Redis, MinIO, backend, worker, beat, frontend.
+- `docker-compose.yml` – Redis, MinIO, backend, worker, beat, frontend (PostGIS local solo con el perfil `localdb`).
 
 ## Comandos
 

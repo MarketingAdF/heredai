@@ -2,6 +2,10 @@
 
 ## Opción A – Docker Compose (recomendada para servidor)
 
+> Base de datos: primero crea el proyecto de Supabase y aplica su estructura siguiendo
+> [SUPABASE.md](SUPABASE.md) (pasos 1–5). El backend no aplica migraciones solo al
+> arrancar (`MIGRATE_ON_START=false`).
+
 Requisitos: Docker 24+ con el plugin `compose`.
 
 ```bash
