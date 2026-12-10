@@ -15,16 +15,14 @@ ambos archivos y `frontend/components/Logo.tsx`.
 
 | Nombre | Hex | Uso en la aplicación |
 |---|---|---|
-| Vinho | `#4A261C` | Botón principal, favicon |
-| Vinho claro | `#A95332` | Acentos y bordes de foco |
+| Vinho (granate) | `#4A261C` | Botón principal, favicon; sus tonos más claros, en bordes de foco y enlaces |
 | Areia | `#EDEBE4` | Fondo de trabajo, texto sobre verde |
 | Bege | `#BAB5A0` | Texto secundario sobre verde |
 | Verde | `#353524` | Barra lateral, acceso, botones secundarios, gráficos |
 | Preto | `#000000` | Reservado |
 
-Nota: en la imagen de marca la muestra «Vinho» es granate oscuro (≈ `#4A261C`) pero el código
-escrito es `#A95332` (teja). Se usa el granate como color principal y el teja como acento hasta
-que se confirme.
+Nota: en la imagen de marca el código escrito bajo «Vinho» era `#A95332`, pero el color correcto
+es el granate de la muestra, `#4A261C` (confirmado el 10/12/2026).
 
 Los grises de la interfaz (`slate-*` en Tailwind) se han redefinido en `frontend/app/globals.css`
 como neutros cálidos derivados de la paleta. El mapa conserva sus colores de datos (selección

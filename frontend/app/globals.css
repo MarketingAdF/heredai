@@ -5,19 +5,18 @@
 
   /* Identidad Heredai: vinho, areia, bege, verde y preto */
   --color-vinho: #4a261c;
-  --color-vinho-claro: #a95332;
   --color-areia: #edebe4;
   --color-bege: #bab5a0;
   --color-verde: #353524;
   --color-verde-oscuro: #2a2a1c;
   --color-preto: #000000;
 
-  /* Acento de marca (vinho). Los nombres "brand" se mantienen para no tocar los componentes. */
-  --color-brand-50: #f7eee9;
-  --color-brand-100: #eedcd2;
-  --color-brand-200: #ddb8a6;
-  --color-brand-500: #a95332;
-  --color-brand-600: #6e3324;
+  /* Escala del vinho (granate #4a261c). Los nombres "brand" se mantienen para no tocar los componentes. */
+  --color-brand-50: #f6eeeb;
+  --color-brand-100: #ead8d1;
+  --color-brand-200: #d4b1a5;
+  --color-brand-500: #7d4335;
+  --color-brand-600: #5f3125;
   --color-brand-700: #4a261c;
   --color-brand-800: #3a1d15;
 
