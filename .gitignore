@@ -1,0 +1,19 @@
+# Secretos y datos locales
+.env
+*.env.local
+backend/.env
+backend/storage/
+backend/logs/
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+celerybeat-schedule*
+# Node / Next
+node_modules/
+.next/
+out/
+.test-build/
+*.tsbuildinfo
+next-env.d.ts

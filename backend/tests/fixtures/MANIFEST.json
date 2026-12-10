@@ -1,0 +1,44 @@
+{
+  "ovc_rccoor_cervantes2_leon.json": {
+    "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero/COVCCoordenadas.svc/json/Consulta_RCCOOR?CoorX=-5.5691000&CoorY=42.5988000&SRS=EPSG%3A4326",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "captured_at": "2026-12-10T01:46:26.114589+00:00"
+  },
+  "ovc_rccoor_error16_calle.json": {
+    "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero/COVCCoordenadas.svc/json/Consulta_RCCOOR?CoorX=-5.5686020&CoorY=42.5985520&SRS=EPSG%3A4326",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "captured_at": "2026-12-10T01:46:26.659804+00:00"
+  },
+  "ovc_dnprc_9396307TN8199N.json": {
+    "url": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero/COVCCallejero.svc/json/Consulta_DNPRC?Provincia=&Municipio=&RefCat=9396307TN8199N",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "captured_at": "2026-12-10T01:46:28.290232+00:00"
+  },
+  "wfs_cp_9396307TN8199N.gml": {
+    "url": "https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=wfs&version=2.0.0&request=GetFeature&STOREDQUERIE_ID=GetParcel&refcat=9396307TN8199N&srsname=EPSG%3A%3A25830",
+    "status": 200,
+    "content_type": "text/xml; charset=utf-8",
+    "captured_at": "2026-12-10T01:46:29.065457+00:00"
+  },
+  "wfs_bu_9396307TN8199N.gml": {
+    "url": "https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx?service=wfs&version=2.0.0&request=GetFeature&STOREDQUERIE_ID=GetBuildingByParcel&refcat=9396307TN8199N&srsname=EPSG%3A%3A25830",
+    "status": 200,
+    "content_type": "application/x-unknown; charset=utf-8",
+    "captured_at": "2026-12-10T01:46:29.520228+00:00"
+  },
+  "ign_au_lugo.geojson": {
+    "url": "https://www.ign.es/wfs-inspire/unidades-administrativas?service=WFS&version=2.0.0&request=GetFeature&typeNames=au%3AAdministrativeUnit&outputFormat=application%2Fgeo%2Bjson&srsName=EPSG%3A4326&FILTER=%3CFilter+xmlns%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22%3E%3CPropertyIsEqualTo%3E%3CValueReference%3Eau%3AnationalCode%3C%2FValueReference%3E%3CLiteral%3E34122727028%3C%2FLiteral%3E%3C%2FPropertyIsEqualTo%3E%3C%2FFilter%3E",
+    "status": 200,
+    "content_type": "application/geo+json;charset=UTF-8",
+    "captured_at": "2026-12-10T01:46:29.873879+00:00"
+  },
+  "cartociudad_candidates_calle_ancha_leon.json": {
+    "url": "https://www.cartociudad.es/geocoder/api/geocoder/candidates?q=calle+ancha+10+le%C3%B3n&limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "captured_at": "2026-12-10T01:46:31.237945+00:00"
+  }
+}
