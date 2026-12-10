@@ -51,6 +51,14 @@ archivo se aplica **una sola vez**, en orden, y nunca se edita después de aplic
 3. Debe terminar con «Success. No rows returned». Si sale un error, no sigas: copia el
    mensaje completo y pásalo a la sesión de Claude Code.
 
+Notas prácticas:
+- Si Supabase avisa de que se crean tablas sin RLS, elige **«Run and enable RLS»**.
+- Desde el móvil, en GitHub usa el botón **«Copy raw file»** (arriba a la derecha del
+  archivo) para copiarlo entero. Si al copiar cambian las comillas rectas `'` por curvas
+  `’`, el SQL falla: corrígelas a mano.
+- Después de pegar y ejecutar, vuelve a pulsar **Run** en la pestaña de la comprobación:
+  el resultado anterior no se actualiza solo.
+
 Cada archivo va dentro de una transacción (`BEGIN; ... COMMIT;`): si falla, no deja
 nada a medias. También actualiza la tabla `alembic_version`, así que la aplicación sabe
 en qué versión está la base de datos.
