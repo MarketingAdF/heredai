@@ -211,7 +211,7 @@ export default function ParcelSheet({
             </Link>
           ) : p.is_residential === false ? (
             <div className="flex-1 rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-600">
-              HEREDAI solo gestiona viviendas: el Catastro registra esta parcela con uso no residencial.
+              Heredai solo gestiona viviendas: el Catastro registra esta parcela con uso no residencial.
             </div>
           ) : (
             <button className="btn-brand flex-1" disabled={creating || !can(user, "agent")} onClick={() => onCreateCase(p)}>

@@ -35,7 +35,7 @@ export default function ReportsPage() {
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
           <div className="space-y-2 xl:col-span-2">
             {data.map((r) => (
-              <button key={r.id} onClick={() => setSel(r.id)} className={`panel w-full p-4 text-left ${sel === r.id ? "ring-2 ring-brand-500" : ""}`}>
+              <button key={r.id} onClick={() => setSel(r.id)} className={`panel w-full p-4 text-left ${sel === r.id ? "ring-2 ring-verde" : ""}`}>
                 <div className="flex items-center justify-between"><span className="font-semibold">Informe del {r.date}</span><span className="text-xs text-slate-400">{fmtDateTime(r.created_at)}</span></div>
                 <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
                   {Object.entries(r.summary).filter(([k]) => k !== "date").map(([k, v]) => <div key={k} className="flex justify-between"><span className="text-slate-500">{LABELS[k] ?? k}</span><span className="tabular-nums">{String(v)}</span></div>)}

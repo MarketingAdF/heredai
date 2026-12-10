@@ -160,8 +160,8 @@ def create_case(body: CaseCreate, db: Session = Depends(get_db), user: User = De
     if p is None:
         raise HTTPException(422, "Indica una parcela o referencia catastral")
     if p.is_residential is False:
-        # HEREDAI se centra exclusivamente en viviendas en desuso.
-        raise HTTPException(422, "HEREDAI solo gestiona viviendas: el Catastro registra esta parcela con uso no residencial")
+        # Heredai se centra exclusivamente en viviendas en desuso.
+        raise HTTPException(422, "Heredai solo gestiona viviendas: el Catastro registra esta parcela con uso no residencial")
     existing = db.scalar(select(Case).where(Case.parcel_id == p.id, Case.deleted_at.is_(None)))
     if existing:
         raise HTTPException(409, {"message": "Ya existe un expediente para esta parcela", "case_id": str(existing.id)})

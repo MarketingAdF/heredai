@@ -4,13 +4,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import {
-  BarChart3, Bot, Coins, Database, FileText, House, Inbox, Layers, LogOut, Map, Menu, Radar, Scale, Settings, X,
+  BarChart3, Bot, Coins, Database, FileText, Inbox, Layers, LogOut, Map, Menu, Radar, Scale, Settings, X,
 } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/api";
 import { UserContext } from "@/lib/hooks";
 import type { User } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/format";
 import GlobalSearch from "./GlobalSearch";
+import { HeredaiLogo } from "./Logo";
 import { Spinner } from "./ui";
 
 const NAV = [
@@ -62,7 +63,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             href={href}
             className={clsx(
               "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition",
-              active ? "bg-white/10 font-medium text-white" : "text-slate-400 hover:bg-white/5 hover:text-slate-100",
+              active ? "bg-areia/12 font-medium text-areia" : "text-bege hover:bg-areia/6 hover:text-areia",
             )}
           >
             <Icon className="h-4 w-4 shrink-0" />
@@ -74,22 +75,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   const side = (
-    <aside className="flex h-full w-64 flex-col bg-slate-950 py-4">
-      <div className="mb-5 flex items-center gap-2.5 px-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-600/30">
-          <House className="h-4 w-4" />
-        </div>
-        <div className="leading-tight">
-          <div className="text-sm font-semibold tracking-wide text-white">HEREDAI</div>
-          <div className="text-[11px] text-slate-400">Viviendas en desuso</div>
-        </div>
+    <aside className="flex h-full w-64 flex-col bg-verde py-5">
+      <div className="mb-6 px-5">
+        <HeredaiLogo className="h-6 w-auto text-areia" />
+        <div className="mt-2 text-[11px] text-bege">Viviendas en desuso</div>
       </div>
       {nav}
-      <div className="mx-3 mt-3 rounded-xl bg-white/5 p-3">
-        <div className="truncate text-sm font-medium text-white">{user.full_name}</div>
-        <div className="truncate text-xs text-slate-400">{ROLE_LABELS[user.role]} · {user.email}</div>
+      <div className="mx-3 mt-3 rounded-xl bg-areia/8 p-3">
+        <div className="truncate text-sm font-medium text-areia">{user.full_name}</div>
+        <div className="truncate text-xs text-bege">{ROLE_LABELS[user.role]} · {user.email}</div>
         <button
-          className="mt-2 flex items-center gap-1.5 text-xs text-slate-400 hover:text-white"
+          className="mt-2 flex items-center gap-1.5 text-xs text-bege hover:text-areia"
           onClick={() => {
             setToken(null);
             router.replace("/login");

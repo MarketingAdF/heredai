@@ -41,7 +41,7 @@ export default function StyleSwitcher({ value, onChange }: { value: string; onCh
                   setOpen(false);
                 }}
                 title={s.description}
-                className={clsx("group rounded-xl p-1 text-center transition hover:bg-slate-100", s.id === value && "bg-brand-50 ring-2 ring-brand-500")}
+                className={clsx("group rounded-xl p-1 text-center transition hover:bg-slate-100", s.id === value && "bg-slate-100 ring-2 ring-verde")}
               >
                 <div className="relative mx-auto overflow-hidden rounded-lg ring-1 ring-black/10">
                   <Thumb s={s} size={72} />

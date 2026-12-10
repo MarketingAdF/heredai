@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
-    app_name: str = "HEREDAI"
+    app_name: str = "Heredai"
     environment: str = "development"
 
     database_url: str = "postgresql+psycopg://inmo:inmo@localhost:5432/inmo"

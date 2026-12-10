@@ -2,23 +2,49 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+
+  /* Identidad Heredai: vinho, areia, bege, verde y preto */
+  --color-vinho: #4a261c;
+  --color-vinho-claro: #a95332;
+  --color-areia: #edebe4;
+  --color-bege: #bab5a0;
+  --color-verde: #353524;
+  --color-verde-oscuro: #2a2a1c;
+  --color-preto: #000000;
+
+  /* Acento de marca (vinho). Los nombres "brand" se mantienen para no tocar los componentes. */
+  --color-brand-50: #f7eee9;
+  --color-brand-100: #eedcd2;
+  --color-brand-200: #ddb8a6;
+  --color-brand-500: #a95332;
+  --color-brand-600: #6e3324;
+  --color-brand-700: #4a261c;
+  --color-brand-800: #3a1d15;
+
+  /* Neutros cálidos derivados de areia, bege y verde (sustituyen al gris azulado) */
+  --color-slate-50: #f6f4ee;
+  --color-slate-100: #edebe4;
+  --color-slate-200: #dedbd0;
+  --color-slate-300: #c9c5b6;
+  --color-slate-400: #a39f8c;
+  --color-slate-500: #6e6a57;
+  --color-slate-600: #57543f;
+  --color-slate-700: #45432f;
+  --color-slate-800: #353524;
+  --color-slate-900: #2a2a1c;
+  --color-slate-950: #1f1f15;
 }
 
 html, body { height: 100%; }
-body { @apply bg-slate-50 text-slate-900 antialiased; font-feature-settings: "cv11", "ss01"; }
+body { @apply bg-areia text-slate-900 antialiased; font-feature-settings: "cv11", "ss01"; }
 
 @utility panel { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.12)]; }
 @utility glass { @apply rounded-2xl border border-white/60 bg-white/90 shadow-[0_8px_30px_-10px_rgba(15,23,42,0.35)] backdrop-blur-xl; }
 @utility label { @apply text-[11px] font-medium uppercase tracking-wide text-slate-500; }
 @utility input { @apply w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100; }
 @utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-slate-900 text-white hover:bg-slate-800; }
-@utility btn-brand { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+@utility btn-primary { @apply btn bg-verde text-white hover:bg-verde-oscuro; }
+@utility btn-brand { @apply btn bg-vinho text-white hover:bg-brand-800; }
 @utility btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900; }
 @utility btn-outline { @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50; }
 @utility btn-danger { @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50; }
@@ -30,5 +56,5 @@ body { @apply bg-slate-50 text-slate-900 antialiased; font-feature-settings: "cv
 .maplibregl-popup-content { border-radius: 14px; padding: 10px 12px; box-shadow: 0 10px 30px -10px rgba(15,23,42,.4); }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: #c9c5b6; border-radius: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }

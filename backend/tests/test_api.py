@@ -146,7 +146,7 @@ def test_audit_log_records_actions(client, case):
 
 
 def test_only_homes_non_residential_rejected(client):
-    """HEREDAI solo gestiona viviendas: no se abren expedientes sobre parcelas no residenciales."""
+    """Heredai solo gestiona viviendas: no se abren expedientes sobre parcelas no residenciales."""
     from app.core.db import SessionLocal
     from app.models import Parcel
 
@@ -160,4 +160,4 @@ def test_only_homes_non_residential_rejected(client):
 
 
 def test_app_name(client):
-    assert client.get("/api/health").json()["app"] == "HEREDAI"
+    assert client.get("/api/health").json()["app"] == "Heredai"

@@ -44,6 +44,12 @@ Es el `origin` de esta carpeta. No subir a ningún otro repositorio ni tocar otr
   CUMPLIMIENTO, API, LIMITACIONES, REGISTRO_ERRORES, capturas/.
 - `docker-compose.yml` – Redis, MinIO, backend, worker, beat, frontend (PostGIS local solo con el perfil `localdb`).
 
+## Marca
+
+Nombre visible «Heredai». Logotipo en `frontend/components/Logo.tsx` y `docs/marca/`; paleta
+(vinho, areia, bege, verde) como tokens en `frontend/app/globals.css`. Ver `docs/marca/README.md`.
+La página de revisión de diseño (artefacto) se genera desde `revision-diseno/` (ignorada en Git).
+
 ## Comandos
 
 ```bash
