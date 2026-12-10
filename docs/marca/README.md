@@ -36,7 +36,7 @@ gráficos y selección) y `acento` (botón principal). Hay dos variantes, selecc
 
 | Variante | Principal | Acento |
 |---|---|---|
-| Verde (por defecto) | Verde `#353524` | Vinho `#4A261C` |
-| Granate (en prueba) | Vinho `#4A261C` | Verde `#353524` |
+| Granate (por defecto) | Vinho `#4A261C` | Verde `#353524` |
+| Verde | Verde `#353524` | Vinho `#4A261C` |
 
-Definidas en `frontend/app/globals.css` (`:root[data-tema="granate"]`) y `frontend/lib/theme.ts`.
+Definidas en `frontend/app/globals.css` (`:root[data-tema="verde"]`) y `frontend/lib/theme.ts`.

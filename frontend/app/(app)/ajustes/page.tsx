@@ -24,7 +24,7 @@ export default function SettingsPage() {
 }
 
 function Appearance() {
-  const [tema, setTema] = useState<ThemeId>("verde");
+  const [tema, setTema] = useState<ThemeId>("granate");
   useEffect(() => setTema(getTheme()), []);
   return (
     <section className="panel p-5">

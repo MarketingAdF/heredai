@@ -84,7 +84,7 @@ export default function CrawlPage() {
                   <div className="text-lg font-semibold">{m.name}</div>
                   <div className="text-xs text-slate-500">{m.province_name} · {m.ccaa_name} · INE {m.ine_code} · {REGIME_LABELS[m.cadastre_regime] ?? m.cadastre_regime}</div>
                 </div>
-                <span className="chip" style={{ background: `${COVERAGE_COLORS[m.coverage_status] ?? "#94a3b8"}33`, color: "#0f172a" }}>{COVERAGE_LABELS[m.coverage_status] ?? m.coverage_status}</span>
+                <span className="chip" style={{ background: `${COVERAGE_COLORS[m.coverage_status] ?? "#a39f8c"}33`, color: "#2a2a1c" }}>{COVERAGE_LABELS[m.coverage_status] ?? m.coverage_status}</span>
               </div>
               <div className="mt-4 flex items-end justify-between">
                 <div className="text-3xl font-semibold tabular-nums">{fmtNum(s.area_pct ?? 0, 1)}<span className="text-base text-slate-400"> %</span></div>
@@ -204,7 +204,7 @@ function MunicipalityDetail({ m, onAct, onReload }: { m: Status["municipalities"
                   {cells.data.slice(0, 400).map((c) => (
                     <tr key={c.id} className="table-row [&_td]:px-2">
                       <td className="py-1 tabular-nums">{c.order_index}</td><td>{c.ring}</td><td>{c.sector}</td><td>{c.priority_override ?? "—"}</td>
-                      <td><span className="chip" style={{ background: `${CELL_COLORS[c.status] ?? "#94a3b8"}33`, color: "#0f172a" }}>{CELL_LABELS[c.status] ?? c.status}</span>{c.last_error && <div className="max-w-60 truncate text-[10px] text-amber-700" title={c.last_error}>{c.last_error}</div>}</td>
+                      <td><span className="chip" style={{ background: `${CELL_COLORS[c.status] ?? "#a39f8c"}33`, color: "#2a2a1c" }}>{CELL_LABELS[c.status] ?? c.status}</span>{c.last_error && <div className="max-w-60 truncate text-[10px] text-amber-700" title={c.last_error}>{c.last_error}</div>}</td>
                       <td className="text-right tabular-nums">{c.parcels_found}</td><td className="text-right tabular-nums">{c.candidates}</td><td>{fmtDateTime(c.processed_at)}</td>
                       <td>{analyst && c.status === "error" && <button className="text-brand-600 hover:underline" onClick={async () => { await api(`/crawler/${m.ine_code}/cells/${c.id}/reset`, { method: "POST" }); cells.reload(); onReload(); }}>Reintentar</button>}</td>
                     </tr>

@@ -58,7 +58,7 @@ export function ScoreBar({ label, value, color, sub }: { label: string; value: n
 
 export function LevelBadge({ level }: { level: string | null | undefined }) {
   if (!level) return <span className="chip bg-slate-100 text-slate-500">Sin evaluar</span>;
-  const c = LEVEL_COLORS[level] ?? "#64748b";
+  const c = LEVEL_COLORS[level] ?? "#8a8670";
   return (
     <span className="chip" style={{ background: `${c}22`, color: c }}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />

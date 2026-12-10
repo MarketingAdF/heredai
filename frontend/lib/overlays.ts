@@ -50,11 +50,11 @@ export const DEFAULT_VISIBILITY: Record<OverlayKey, boolean> = {
 };
 
 export const LEVEL_COLORS: Record<string, string> = {
-  sin_indicios: "#94a3b8",
-  indicios_bajos: "#facc15",
-  indicios_medios: "#fb923c",
-  indicios_altos: "#ef4444",
-  pendiente_revision: "#8b5cf6",
+  sin_indicios: "#b9b4a0",
+  indicios_bajos: "#dcae5f",
+  indicios_medios: "#c0602f",
+  indicios_altos: "#7a1f16",
+  pendiente_revision: "#7d7f5a",
 };
 
 export const LEVEL_LABELS: Record<string, string> = {
@@ -66,12 +66,12 @@ export const LEVEL_LABELS: Record<string, string> = {
 };
 
 export const COVERAGE_COLORS: Record<string, string> = {
-  available: "#e2e8f0",
-  foral_pendiente: "#d6c7a1",
-  pending: "#60a5fa",
-  processing: "#f59e0b",
-  processed: "#10b981",
-  with_opportunities: "#ec4899",
+  available: "#dedbd0",
+  foral_pendiente: "#c9b98f",
+  pending: "#bab5a0",
+  processing: "#c0602f",
+  processed: "#6f7a3e",
+  with_opportunities: "#4a261c",
 };
 
 export const COVERAGE_LABELS: Record<string, string> = {
@@ -84,31 +84,31 @@ export const COVERAGE_LABELS: Record<string, string> = {
 };
 
 export const CELL_COLORS: Record<string, string> = {
-  pending: "#93c5fd",
-  processing: "#f59e0b",
-  done: "#10b981",
-  error: "#ef4444",
-  skipped: "#cbd5e1",
+  pending: "#bab5a0",
+  processing: "#c0602f",
+  done: "#6f7a3e",
+  error: "#b3261e",
+  skipped: "#dedbd0",
 };
 
 function levelColorExpr(): unknown[] {
   const e: unknown[] = ["match", ["coalesce", ["get", "level"], "none"]];
   for (const [k, v] of Object.entries(LEVEL_COLORS)) e.push(k, v);
-  e.push("#64748b");
+  e.push("#8a8670");
   return e;
 }
 
 function coverageColorExpr(): unknown[] {
   const e: unknown[] = ["match", ["get", "coverage_status"]];
   for (const [k, v] of Object.entries(COVERAGE_COLORS)) if (k !== "with_opportunities") e.push(k, v);
-  e.push("#e2e8f0");
+  e.push("#dedbd0");
   return ["case", [">", ["coalesce", ["get", "cases"], 0], 0], COVERAGE_COLORS.with_opportunities, e];
 }
 
 function cellColorExpr(): unknown[] {
   const e: unknown[] = ["match", ["get", "status"]];
   for (const [k, v] of Object.entries(CELL_COLORS)) e.push(k, v);
-  e.push("#93c5fd");
+  e.push("#bab5a0");
   return e;
 }
 
@@ -158,7 +158,7 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
       id: `${PREFIX}mun-line`, type: "line", source: `${PREFIX}municipalities`, "source-layer": "municipalities",
       layout: vis(v.municipalities),
       paint: {
-        "line-color": ["case", ["==", ["get", "research_active"], true], "#2563eb", state.dark ? "#475569" : "#94a3b8"],
+        "line-color": ["case", ["==", ["get", "research_active"], true], state.dark ? "#ddb8a6" : "#4a261c", state.dark ? "#6e6a57" : "#a39f8c"],
         "line-width": ["interpolate", ["linear"], ["zoom"], 4, ["case", ["==", ["get", "research_active"], true], 2.4, 0.2], 9, ["case", ["==", ["get", "research_active"], true], 2.6, 0.8]],
         "line-opacity": ["interpolate", ["linear"], ["zoom"], 4, ["case", ["==", ["get", "research_active"], true], 1, 0.25], 8, ["case", ["==", ["get", "research_active"], true], 1, 0.7]],
       },
@@ -184,7 +184,7 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
       filter: ["==", ["geometry-type"], "Polygon"],
       layout: vis(v.parcels || v.abandonment),
       paint: {
-        "fill-color": v.abandonment ? (levelColorExpr() as never) : "#3b82f6",
+        "fill-color": v.abandonment ? (levelColorExpr() as never) : "#6e6a57",
         "fill-opacity": ["case", ["==", ["get", "status"], "discarded"], 0.06, 0.32],
       },
     },
@@ -192,14 +192,14 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
       id: `${PREFIX}parcels-line`, type: "line", source: `${PREFIX}parcels`, "source-layer": "parcels", minzoom: 15,
       filter: ["==", ["geometry-type"], "Polygon"],
       layout: vis(v.parcels || v.abandonment),
-      paint: { "line-color": state.dark ? "#cbd5e1" : "#1e3a8a", "line-width": 0.7, "line-opacity": 0.7 },
+      paint: { "line-color": state.dark ? "#edebe4" : "#45432f", "line-width": 0.7, "line-opacity": 0.7 },
     },
     {
       id: `${PREFIX}parcels-point`, type: "circle", source: `${PREFIX}parcels`, "source-layer": "parcels", minzoom: 12,
       filter: ["==", ["geometry-type"], "Point"],
       layout: vis(v.parcels || v.abandonment),
       paint: {
-        "circle-color": v.abandonment ? (levelColorExpr() as never) : "#3b82f6",
+        "circle-color": v.abandonment ? (levelColorExpr() as never) : "#6e6a57",
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 2.5, 16, 6],
         "circle-stroke-color": halo, "circle-stroke-width": 1,
       },
@@ -208,14 +208,14 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
       id: `${PREFIX}candidates`, type: "circle", source: `${PREFIX}parcels`, "source-layer": "parcels", minzoom: 12,
       filter: ["all", ["==", ["get", "residential"], true], ["match", ["coalesce", ["get", "level"], "none"], ["indicios_medios", "indicios_altos", "pendiente_revision", "indicios_bajos"], true, false]],
       layout: vis(v.candidates),
-      paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 6, 17, 14], "circle-stroke-color": "#f43f5e", "circle-stroke-width": 2 },
+      paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 6, 17, 14], "circle-stroke-color": "#c0602f", "circle-stroke-width": 2 },
     },
     // Vista 3D (OSM)
     {
       id: `${PREFIX}buildings3d`, type: "fill-extrusion", source: `${PREFIX}osm`, "source-layer": "building", minzoom: 14,
       layout: vis(v.buildings3d),
       paint: {
-        "fill-extrusion-color": state.dark ? "#334155" : "#d6d3d1",
+        "fill-extrusion-color": state.dark ? "#2d2d21" : "#ddd8cb",
         "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6],
         "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
         "fill-extrusion-opacity": 0.85,
@@ -224,22 +224,22 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
     // Selección
     {
       id: `${PREFIX}sel-fill`, type: "fill", source: `${PREFIX}selected`, filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "fill-color": "#2563eb", "fill-opacity": 0.18 },
+      paint: { "fill-color": state.dark ? "#edebe4" : "#4a261c", "fill-opacity": 0.2 },
     },
     {
       id: `${PREFIX}sel-line`, type: "line", source: `${PREFIX}selected`, filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "line-color": "#2563eb", "line-width": 3 },
+      paint: { "line-color": state.dark ? "#f6f4ee" : "#4a261c", "line-width": 3 },
     },
     {
       id: `${PREFIX}sel-point`, type: "circle", source: `${PREFIX}selected`, filter: ["==", ["geometry-type"], "Point"],
-      paint: { "circle-color": "#2563eb", "circle-radius": 8, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
+      paint: { "circle-color": "#4a261c", "circle-radius": 8, "circle-stroke-color": "#f6f4ee", "circle-stroke-width": 3 },
     },
     // CRM
     {
       id: `${PREFIX}cases-cluster`, type: "circle", source: `${PREFIX}cases`, filter: ["has", "point_count"],
       layout: vis(anyCrm),
       paint: {
-        "circle-color": "#0f172a",
+        "circle-color": "#4a261c",
         "circle-opacity": 0.85,
         "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24, 200, 30],
         "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
@@ -254,7 +254,7 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
       id: `${PREFIX}cases-point`, type: "circle", source: `${PREFIX}cases`, filter: ["!", ["has", "point_count"]],
       layout: vis(v.cases),
       paint: {
-        "circle-color": ["coalesce", ["get", "color"], "#2563eb"],
+        "circle-color": ["coalesce", ["get", "color"], "#4a261c"],
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 5, 16, 9],
         "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
       },

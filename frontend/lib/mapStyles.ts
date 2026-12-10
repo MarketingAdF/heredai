@@ -91,6 +91,8 @@ export type BaseStyle = {
   dark?: boolean;
   terrain?: boolean;
   note?: string;
+  /** Recolorear con la paleta de Heredai (solo mapas vectoriales). */
+  tone?: "claro" | "oscuro";
 };
 
 export const BASE_STYLES: BaseStyle[] = [
@@ -99,21 +101,24 @@ export const BASE_STYLES: BaseStyle[] = [
     label: "Estándar",
     description: "Callejero completo (OpenStreetMap · OpenFreeMap Liberty)",
     style: "https://tiles.openfreemap.org/styles/liberty",
-    thumb: { bg: "#f2efe9", a: "#cfe8c8", b: "#aad3df", road: "#ffffff" },
+    thumb: { bg: "#eeebe3", a: "#dcdbc6", b: "#c9d0cb", road: "#ffffff" },
+    tone: "claro",
   },
   {
     id: "minimalista",
     label: "Minimalista",
     description: "Tonos neutros para resaltar los datos (OpenFreeMap Positron)",
     style: "https://tiles.openfreemap.org/styles/positron",
-    thumb: { bg: "#fafaf8", a: "#ececec", b: "#d8e3ea", road: "#ffffff" },
+    thumb: { bg: "#eeebe3", a: "#e7e3d9", b: "#c9d0cb", road: "#ffffff" },
+    tone: "claro",
   },
   {
     id: "cartografico",
     label: "Cartográfico",
     description: "Mapa base vectorial oficial del IGN (MTN)",
     style: "https://vt-mapabase.idee.es/files/styles/mapaBase_scn_color1_CNIG.json",
-    thumb: { bg: "#f6f1e3", a: "#e3d9b8", b: "#9cc6e2", road: "#e2725b" },
+    thumb: { bg: "#eeebe3", a: "#dcdbc6", b: "#c9d0cb", road: "#e8d3c8" },
+    tone: "claro",
   },
   {
     id: "satelite",
@@ -152,7 +157,8 @@ export const BASE_STYLES: BaseStyle[] = [
     label: "Oscuro",
     description: "Modo nocturno (OpenFreeMap Dark)",
     style: "https://tiles.openfreemap.org/styles/dark",
-    thumb: { bg: "#1b1d22", a: "#24272d", b: "#15212d", road: "#3a3f48" },
+    thumb: { bg: "#1f1f15", a: "#26271b", b: "#1a201e", road: "#45432f" },
+    tone: "oscuro",
     dark: true,
   },
 ];

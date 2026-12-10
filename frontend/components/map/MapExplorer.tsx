@@ -6,6 +6,7 @@ import type { Map as MLMap, MapGeoJSONFeature, StyleSpecification } from "maplib
 import { Box, ChevronRight, Compass, Globe, Locate, Radar, X } from "lucide-react";
 import { api, ApiError, getToken } from "@/lib/api";
 import { BASE_STYLES, SPAIN_VIEW } from "@/lib/mapStyles";
+import { recolorStyle } from "@/lib/brandMap";
 import {
   COVERAGE_COLORS, COVERAGE_LABELS, DEFAULT_VISIBILITY, EMPTY_FC, INTERACTIVE_LAYERS, PREFIX, mergeStyle, syncOverlays,
   type OverlayKey, type OverlayState,
@@ -100,7 +101,8 @@ export default function MapExplorer() {
     if (!m) return;
     m.setStyle(def.style as string | StyleSpecification, {
       diff: false,
-      transformStyle: (_prev, next) => mergeStyle(next as StyleSpecification, stateRef.current),
+      transformStyle: (_prev, next) =>
+        mergeStyle(def.tone ? recolorStyle(next as StyleSpecification, def.tone) : (next as StyleSpecification), stateRef.current),
     });
     m.once("style.load", () => {
       applyTerrain(terrainRef.current);
@@ -262,7 +264,8 @@ export default function MapExplorer() {
       mapRef.current = map;
       map.setStyle(def.style as string | StyleSpecification, {
         diff: false,
-        transformStyle: (_prev, next) => mergeStyle(next as StyleSpecification, stateRef.current),
+        transformStyle: (_prev, next) =>
+        mergeStyle(def.tone ? recolorStyle(next as StyleSpecification, def.tone) : (next as StyleSpecification), stateRef.current),
       });
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
       map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), "top-right");
@@ -428,7 +431,7 @@ export default function MapExplorer() {
           </button>
           {zones.map((z) => (
             <button key={z.ine_code} className="btn-ghost px-2.5 py-1.5 text-xs" onClick={() => flyZone(z)} title={`${z.name} · ${COVERAGE_LABELS[z.coverage_status] ?? z.coverage_status}`}>
-              <span className="h-2 w-2 rounded-full" style={{ background: COVERAGE_COLORS[z.coverage_status] ?? "#94a3b8" }} />
+              <span className="h-2 w-2 rounded-full" style={{ background: COVERAGE_COLORS[z.coverage_status] ?? "#a39f8c" }} />
               {z.name}
             </button>
           ))}
@@ -562,7 +565,7 @@ function MunicipalityPeek({ m, onClose }: { m: MunCard; onClose: () => void }) {
         <button className="btn-ghost p-1" onClick={onClose} aria-label="Cerrar"><X className="h-4 w-4" /></button>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <span className="chip" style={{ background: `${COVERAGE_COLORS[m.coverage_status] ?? "#94a3b8"}33`, color: "#0f172a" }}>
+        <span className="chip" style={{ background: `${COVERAGE_COLORS[m.coverage_status] ?? "#a39f8c"}33`, color: "#2a2a1c" }}>
           {COVERAGE_LABELS[m.coverage_status] ?? m.coverage_status}
         </span>
         {m.research_active && <span className="chip bg-brand-50 text-brand-700">Zona de investigación activa</span>}

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Detección e investigación de viviendas en desuso en España: Catastro, titularidad legítima y CRM",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#353524" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#4a261c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

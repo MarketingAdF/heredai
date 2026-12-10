@@ -6,6 +6,7 @@ import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 const require = createRequire(import.meta.url);
 const { BASE_STYLES } = require("../.test-build/mapStyles.js");
 const { mergeStyle, DEFAULT_VISIBILITY } = require("../.test-build/overlays.js");
+const { recolorStyle } = require("../.test-build/brandMap.js");
 
 const empty = { type: "FeatureCollection", features: [] };
 const allOn = Object.fromEntries(Object.keys(DEFAULT_VISIBILITY).map((k) => [k, true]));
@@ -25,5 +26,21 @@ for (const s of BASE_STYLES) {
     }
   }
   console.log(`✓ ${s.id}`);
+}
+// Recoloreado de marca sobre los estilos reales de cada proveedor (si hay red).
+for (const s of BASE_STYLES.filter((x) => x.tone)) {
+  let remote;
+  try {
+    const r = await fetch(s.style, { signal: AbortSignal.timeout(20000) });
+    remote = await r.json();
+  } catch (e) {
+    console.log(`· ${s.id}: sin red para descargar el estilo, recoloreado no comprobado (${e.message})`);
+    continue;
+  }
+  const errors = validateStyleMin(recolorStyle(remote, s.tone));
+  if (errors.length) {
+    failures += errors.length;
+    console.error(`✗ ${s.id} recoloreado:`, errors.slice(0, 5).map((e) => e.message).join("\n   "));
+  } else console.log(`✓ ${s.id} recoloreado (${remote.layers.length} capas)`);
 }
 process.exit(failures ? 1 : 0);
