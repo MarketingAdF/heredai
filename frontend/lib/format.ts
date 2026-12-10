@@ -81,3 +81,11 @@ export const USE_LABELS: Record<string, string> = {
   "4_3_publicServices": "Servicios públicos",
 };
 export const useLabel = (u: string | null | undefined) => (u ? USE_LABELS[u] ?? u : "—");
+
+export const REGIME_LABELS: Record<string, string> = {
+  comun: "Catastro común",
+  foral_navarra: "Catastro foral de Navarra",
+  foral_araba: "Catastro foral de Álava",
+  foral_gipuzkoa: "Catastro foral de Gipuzkoa",
+  foral_bizkaia: "Catastro foral de Bizkaia",
+};

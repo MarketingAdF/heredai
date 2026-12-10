@@ -5,7 +5,7 @@ import { AlertTriangle, CalendarClock, Download, Play, Plus, Power, RefreshCw, T
 import { api } from "@/lib/api";
 import { can, useApi, useUser } from "@/lib/hooks";
 import type { Municipality } from "@/lib/types";
-import { fmtDateTime, fmtInt, fmtNum } from "@/lib/format";
+import { fmtDateTime, fmtInt, fmtNum, REGIME_LABELS } from "@/lib/format";
 import { CELL_COLORS, COVERAGE_COLORS, COVERAGE_LABELS } from "@/lib/overlays";
 import { Empty, ErrorBox, Field, Modal, Notice, PageHeader, Spinner } from "@/components/ui";
 
@@ -82,7 +82,7 @@ export default function CrawlPage() {
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-lg font-semibold">{m.name}</div>
-                  <div className="text-xs text-slate-500">{m.province_name} · {m.ccaa_name} · INE {m.ine_code} · régimen {m.cadastre_regime}</div>
+                  <div className="text-xs text-slate-500">{m.province_name} · {m.ccaa_name} · INE {m.ine_code} · {REGIME_LABELS[m.cadastre_regime] ?? m.cadastre_regime}</div>
                 </div>
                 <span className="chip" style={{ background: `${COVERAGE_COLORS[m.coverage_status] ?? "#94a3b8"}33`, color: "#0f172a" }}>{COVERAGE_LABELS[m.coverage_status] ?? m.coverage_status}</span>
               </div>

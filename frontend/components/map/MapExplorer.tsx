@@ -69,6 +69,7 @@ export default function MapExplorer() {
   const [zones, setZones] = useState<Municipality[]>([]);
   const [hud, setHud] = useState({ zoom: SPAIN_VIEW.zoom, lon: SPAIN_VIEW.center[0], lat: SPAIN_VIEW.center[1] });
   const [styleError, setStyleError] = useState<string | null>(null);
+  const [tileWarning, setTileWarning] = useState<string | null>(null);
 
   const stateRef = useRef<OverlayState>({ visibility: DEFAULT_VISIBILITY, selectedParcelId: null, selectedGeo: EMPTY_FC, casesData: EMPTY_FC, dark: false });
   const lookupSeq = useRef(0);
@@ -95,6 +96,7 @@ export default function MapExplorer() {
     styleIdRef.current = def.id;
     setStyleId(def.id);
     setStyleError(null);
+    setTileWarning(null);
     if (!m) return;
     m.setStyle(def.style as string | StyleSpecification, {
       diff: false,
@@ -267,8 +269,17 @@ export default function MapExplorer() {
       map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
       map.on("error", (e) => {
-        const msg = (e as { error?: Error }).error?.message ?? "";
-        if (/style/i.test(msg) && !/tile/i.test(msg)) setStyleError(msg);
+        const ev = e as { error?: Error; sourceId?: string; tile?: unknown };
+        const msg = ev.error?.message ?? "";
+        if (ev.sourceId || ev.tile) {
+          // Fallo de teselas de un servicio externo: aviso breve, el resto del mapa sigue.
+          let host = ev.sourceId ?? "";
+          const m = msg.match(/https?:\/\/([^/\s]+)/);
+          if (m) host = m[1];
+          setTileWarning(host);
+          return;
+        }
+        if (/style/i.test(msg)) setStyleError(msg.replace(/https?:\/\/\S+/g, "").slice(0, 160));
       });
       map.on("style.load", () => {
         if (!disposed) {
@@ -488,8 +499,16 @@ export default function MapExplorer() {
         </div>
       )}
       {styleError && (
-        <div className="absolute bottom-24 left-1/2 z-40 -translate-x-1/2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 shadow">
-          No se pudo cargar la vista seleccionada ({styleError}). Prueba otra vista.
+        <div className="absolute bottom-24 left-1/2 z-40 max-w-md -translate-x-1/2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 shadow">
+          No se pudo cargar la vista seleccionada{styleError ? ` (${styleError})` : ""}. Prueba otra vista.
+        </div>
+      )}
+      {!styleError && tileWarning && (
+        <div className="absolute bottom-24 left-1/2 z-40 flex max-w-md -translate-x-1/2 items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 shadow">
+          <span>Algunas teselas de <b>{tileWarning}</b> no respondieron; se reintentarán al mover el mapa.</span>
+          <button className="rounded p-0.5 hover:bg-amber-100" onClick={() => setTileWarning(null)} aria-label="Cerrar aviso">
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
     </div>
