@@ -1,0 +1,79 @@
+# HEREDAI – guía para Claude Code
+
+HEREDAI es una plataforma web centrada **exclusivamente en viviendas en desuso** en España:
+detecta viviendas con datos públicos (Catastro, IGN, PNOA), identifica su referencia
+catastral, gestiona la investigación de titularidad **por vías legítimas**, documenta
+situaciones hereditarias y lleva las oportunidades en un CRM propio. Interfaz y
+documentación en español. Usuario final: despacho jurídico (no técnico).
+
+## Estructura
+
+- `backend/` – FastAPI (síncrono), SQLAlchemy 2.1 + GeoAlchemy2, PostgreSQL 16 + PostGIS 3.4,
+  Alembic, Celery 5 + Redis, conectores a fuentes oficiales en `app/connectors/`.
+- `frontend/` – Next.js 16 (Turbopack), React 19, TypeScript 5 (fijado; no subir a 7),
+  Tailwind v4, MapLibre GL 5. Lee `frontend/AGENTS.md` antes de tocar Next.
+- `docs/` – FUENTES (matriz de fuentes), ARQUITECTURA, INSTALACION, CREDENCIALES,
+  CUMPLIMIENTO, API, LIMITACIONES, REGISTRO_ERRORES, capturas/.
+- `docker-compose.yml` – PostGIS, Redis, MinIO, backend, worker, beat, frontend.
+
+## Comandos
+
+```bash
+# Backend (desde backend/)
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+cp ../.env.example .env            # rellenar SECRET_KEY, FIELD_ENCRYPTION_KEY, ADMIN_*, HTTP_USER_AGENT
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn app.main:app --port 8000
+.venv/bin/celery -A app.workers.celery_app worker -Q default,crawl -c 2   # ¡colas default,crawl!
+.venv/bin/celery -A app.workers.celery_app beat
+.venv/bin/pytest -q                # 44 pruebas; usa la BD separada inmo_test (TEST_DATABASE_URL)
+
+# Frontend (desde frontend/)
+npm ci && npm run dev              # http://localhost:3000 (reenvía /api a BACKEND_URL)
+npm run lint                       # tsc --noEmit
+npm run test:styles                # valida los 8 estilos de mapa con el validador de MapLibre
+npm run build
+```
+
+Primer arranque con la BD vacía: se encola la importación de los 8.132 municipios del IGN
+(≈3 min) y se activan León capital (INE 24089) y Lugo capital (INE 27028).
+
+## Reglas que no se pueden romper (requisitos del cliente)
+
+- No inventar APIs, endpoints, resultados ni datos; no simular conexiones; no mostrar cifras
+  ficticias. Si una fuente no responde, se dice y no se rellena el hueco.
+- Solo fuentes públicas o vías legítimas. No obtener titulares, NIF ni domicilios por accesos
+  no autorizados. Los datos protegidos se gestionan con tareas humanas (nota simple, etc.).
+- No eludir bloqueos de las fuentes: **un único User-Agent honesto** (`HTTP_USER_AGENT`), ritmo
+  mínimo entre peticiones, nada de rotar identidades ni proxies. Nunca desactivar TLS.
+- No vincular personas e inmuebles por coincidencias; no identificar familiares por apellidos;
+  la falta de información no es prueba de fallecimiento; no asumir ausencia de herederos.
+- Sin decisiones jurídicas ni comunicaciones automáticas. Nada que genere coste sin
+  presupuesto autorizado (la API devuelve 412).
+- Solo viviendas: la API rechaza expedientes sobre parcelas no residenciales (422).
+- Terminología visible: «desuso», no «abandono» (los identificadores internos
+  `abandonment_*` se mantienen para no migrar la BD).
+- No romper funcionalidades existentes; ejecutar pruebas antes de cada commit.
+- Nunca subir `.env` ni secretos al repositorio.
+
+## Detalles técnicos que ya costaron un error
+
+- MapLibre: `transformStyle` solo existe en `setStyle`; el mapa se crea con estilo vacío.
+  Las expresiones `zoom` deben ir en el nivel superior de interpolate/step.
+- Tailwind v4: las clases propias usadas con `@apply` se declaran con `@utility`.
+- Next 16: `params` asíncronos (en páginas cliente usar `useParams`), `middleware` → `proxy`,
+  no existe `next lint`.
+- El Catastro corta conexiones de forma intermitente desde IP de nube; el mapa tiene un
+  «relé» por el navegador (`/api/catastro/relay`). Los fallos de teselas muestran un aviso
+  breve, no un error de vista.
+- Las pruebas fijan `AUTO_IMPORT_ON_FIRST_RUN=false` para no encolar tareas reales.
+
+## Pendiente
+
+1. Subir el repositorio a GitHub: `https://github.com/DesignAbogadodeFundaciones/heredai`
+   (existe y está vacío). `git push -u origin main`.
+2. Añadir HTTPS automático (p. ej. Caddy) a `docker-compose.yml` para producción.
+3. Desplegar en un VPS en España (4 vCPU, 8 GB, ≥80 GB, Ubuntu 24.04) y probar
+   `docker compose up -d --build` de principio a fin (no se pudo probar sin Docker).
+4. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
+5. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.
