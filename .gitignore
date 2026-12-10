@@ -17,3 +17,5 @@ out/
 .test-build/
 *.tsbuildinfo
 next-env.d.ts
+heredai.bundle
+heredai-codigo.zip
