@@ -6,6 +6,11 @@ catastral, gestiona la investigación de titularidad **por vías legítimas**, d
 situaciones hereditarias y lleva las oportunidades en un CRM propio. Interfaz y
 documentación en español. Usuario final: despacho jurídico (no técnico).
 
+## Repositorio
+
+Único repositorio del proyecto: `https://github.com/MarketingAdF/heredai` (privado, rama `main`).
+Es el `origin` de esta carpeta. No subir a ningún otro repositorio ni tocar otros proyectos.
+
 ## Estructura
 
 - `backend/` – FastAPI (síncrono), SQLAlchemy 2.1 + GeoAlchemy2, PostgreSQL 16 + PostGIS 3.4,
@@ -70,10 +75,8 @@ Primer arranque con la BD vacía: se encola la importación de los 8.132 municip
 
 ## Pendiente
 
-1. Subir el repositorio a GitHub: `https://github.com/DesignAbogadodeFundaciones/heredai`
-   (existe y está vacío). `git push -u origin main`.
-2. Añadir HTTPS automático (p. ej. Caddy) a `docker-compose.yml` para producción.
-3. Desplegar en un VPS en España (4 vCPU, 8 GB, ≥80 GB, Ubuntu 24.04) y probar
+1. Añadir HTTPS automático (p. ej. Caddy) a `docker-compose.yml` para producción.
+2. Desplegar en un VPS en España (4 vCPU, 8 GB, ≥80 GB, Ubuntu 24.04) y probar
    `docker compose up -d --build` de principio a fin (no se pudo probar sin Docker).
-4. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
-5. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.
+3. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
+4. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.
