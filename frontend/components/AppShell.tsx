@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import {
-  BarChart3, Bot, Coins, Database, FileText, Home, Inbox, Landmark, Layers, ListOrdered, LogOut, Map, MoreHorizontal, Radar, Scale, Settings, X,
+  BarChart3, Bot, Coins, Database, FileText, Home, Inbox, Landmark, Layers, ListOrdered, LogOut, Mail, Map, MoreHorizontal, Radar, Scale, Settings, X,
 } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/api";
 import { UserContext } from "@/lib/hooks";
@@ -23,6 +23,7 @@ const NAV = [
   { href: "/dashboard", label: "Estadísticas", icon: BarChart3 },
   { href: "/rastreo", label: "Rastreo territorial", icon: Radar },
   { href: "/tareas", label: "Tareas legales", icon: Scale },
+  { href: "/cartas", label: "Cartas", icon: Mail },
   { href: "/automatizaciones", label: "Automatizaciones", icon: Bot },
   { href: "/informes", label: "Informes", icon: FileText },
   { href: "/costes", label: "Costes", icon: Coins },

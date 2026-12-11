@@ -109,3 +109,18 @@ body { @apply bg-areia text-slate-900 antialiased; font-feature-settings: "cv11"
   .marca-ciudad .marca-pulso { animation: pulso-ciudad 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
 }
 @keyframes pulso-ciudad { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+
+/* Cartas imprimibles (A4) */
+.zona-impresion { display: grid; gap: 24px; justify-content: center; }
+.zona-impresion .hoja { width: 210mm; min-height: 297mm; background: #fff; color: #1e1e1e; padding: 20mm 20mm 16mm; box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.3); }
+.zona-impresion .hoja.carta { display: flex; flex-direction: column; }
+.zona-impresion .hoja:has(> .tarjeta) { padding: 0; height: 297mm; }
+.zona-impresion .tarjeta { border: 1px dashed #bab5a0; overflow: hidden; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body * { visibility: hidden; }
+  .zona-impresion, .zona-impresion * { visibility: visible; }
+  .zona-impresion { position: absolute; left: 0; top: 0; display: block; }
+  .zona-impresion .hoja { box-shadow: none; break-after: page; page-break-after: always; }
+  .no-imprimir { display: none; }
+}

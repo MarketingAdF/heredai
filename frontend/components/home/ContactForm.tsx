@@ -18,7 +18,7 @@ const PERFILES: { id: Perfil; label: string; icono: React.ReactNode; ayuda: stri
  */
 export default function ContactForm() {
   const [perfil, setPerfil] = useState<Perfil>("propietario");
-  const [f, setF] = useState({ nombre: "", email: "", telefono: "", municipio: "", mensaje: "", acepto: false });
+  const [f, setF] = useState({ nombre: "", email: "", telefono: "", municipio: "", referencia: "", mensaje: "", acepto: false });
   const [abierto, setAbierto] = useState(false);
 
   // Los botones «Cuéntanos tu caso» de la página llevan aquí con el perfil ya elegido (#contacto-propietario…).
@@ -26,6 +26,15 @@ export default function ContactForm() {
     const leer = () => {
       const m = window.location.hash.match(/^#contacto-(propietario|ayuntamiento|busco)$/);
       if (m) setPerfil(m[1] as Perfil);
+      // Desde las cartas: /propietarios?ref=EXP-…&perfil=…
+      const q = new URLSearchParams(window.location.search);
+      const p = q.get("perfil");
+      if (p === "propietario" || p === "ayuntamiento" || p === "busco") setPerfil(p);
+      const ref = q.get("ref");
+      if (ref) {
+        setPerfil("propietario");
+        setF((v) => ({ ...v, referencia: ref.slice(0, 40) }));
+      }
     };
     leer();
     window.addEventListener("hashchange", leer);
@@ -43,6 +52,7 @@ export default function ContactForm() {
       `Correo: ${f.email}`,
       f.telefono ? `Teléfono: ${f.telefono}` : null,
       f.municipio ? `Municipio: ${f.municipio}` : null,
+      perfil === "propietario" && f.referencia ? `Referencia: ${f.referencia}` : null,
       "",
       f.mensaje,
     ].filter((x): x is string => typeof x === "string").join("\n");
@@ -81,6 +91,19 @@ export default function ContactForm() {
         <label className="grid gap-1.5"><span className="text-sm font-medium text-slate-900">Teléfono <span className="font-normal text-slate-500">(opcional)</span></span><input className={campo} type="tel" value={f.telefono} onChange={set("telefono")} autoComplete="tel" /></label>
         <label className="grid gap-1.5"><span className="text-sm font-medium text-slate-900">{perfil === "ayuntamiento" ? "Ayuntamiento" : perfil === "busco" ? "¿Dónde buscas?" : "¿Dónde está la vivienda?"}</span><input className={campo} value={f.municipio} onChange={set("municipio")} /></label>
       </div>
+      {perfil === "propietario" && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1.5">
+            <span className="text-sm font-medium text-slate-900">Referencia de la carta o catastral <span className="font-normal text-slate-500">(si la tienes)</span></span>
+            <input className={campo} value={f.referencia} onChange={set("referencia")} placeholder="EXP-2026-000123 o 20 caracteres del Catastro" />
+          </label>
+          <p className="self-end rounded-2xl bg-white/70 p-4 text-sm leading-relaxed text-slate-700">
+            Para ir más rápido, puedes pedir gratis tu certificado catastral en la{" "}
+            <a href="https://www.sedecatastro.gob.es/" target="_blank" rel="noreferrer" className="underline">Sede Electrónica del Catastro</a>{" "}
+            con Cl@ve o certificado digital y adjuntarlo al correo que se abrirá.
+          </p>
+        </div>
+      )}
       <label className="grid gap-1.5"><span className="text-sm font-medium text-slate-900">Mensaje</span><textarea className={campo + " min-h-32"} required value={f.mensaje} onChange={set("mensaje")} /></label>
       <label className="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
         <input type="checkbox" required checked={f.acepto} onChange={set("acepto")} className="mt-1 h-4 w-4 accent-[#4a261c]" />
