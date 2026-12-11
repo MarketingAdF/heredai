@@ -51,17 +51,25 @@ export default function InicioPage() {
   const escena = useRef<HTMLElement>(null);
   const [tocado, setTocado] = useState(false);
   const objetivo = useRef({ x: 0, y: 0, r: 0, dentro: false });
+  const cierre = useRef<number | undefined>(undefined);
   const [paso, setPaso] = useState(0);
 
   function apuntar(x: number, y: number) {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
+    window.clearTimeout(cierre.current);
     Object.assign(objetivo.current, { x: x - r.left, y: y - r.top, dentro: true });
     if (!tocado) setTocado(true);
   }
   function soltar() {
+    window.clearTimeout(cierre.current);
     Object.assign(objetivo.current, { dentro: false, r: 0 });
+  }
+  // Con el dedo, la lupa se queda abierta un momento al levantarlo para poder ver el «antes».
+  function soltarTactil() {
+    window.clearTimeout(cierre.current);
+    cierre.current = window.setTimeout(soltar, 1800);
   }
 
   // Lupa del «antes»: sigue al puntero con algo de inercia y crece si se mueve rápido.
@@ -70,7 +78,12 @@ export default function InicioPage() {
     const el = ref.current;
     if (!el) return;
     const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const base = () => Math.max(150, Math.min(el.clientWidth, el.clientHeight) * 0.3);
+    // Tamaño adaptable: en el móvil la lupa ocupa más proporción de la pantalla y crece menos con la velocidad.
+    const movil = () => el.clientWidth < 640;
+    const base = () => {
+      const lado = Math.min(el.clientWidth, el.clientHeight);
+      return movil() ? Math.max(110, lado * 0.42) : Math.max(150, lado * 0.3);
+    };
     const w = el.clientWidth;
     const h = el.clientHeight;
     const act = { x: w * 0.5, y: h * 0.45, r: 0 };
@@ -85,7 +98,7 @@ export default function InicioPage() {
       act.y += (o.y - act.y) * k;
       velocidad = velocidad * 0.88 + Math.hypot(o.x - previo.x, o.y - previo.y) * 0.12;
       previo = { x: o.x, y: o.y };
-      const meta = o.dentro ? base() + Math.min(160, velocidad * 7) : o.r;
+      const meta = o.dentro ? base() + Math.min(movil() ? 50 : 160, velocidad * (movil() ? 3 : 7)) : o.r;
       act.r += (meta - act.r) * (reducir ? 1 : 0.09);
       el.style.setProperty("--x", `${act.x.toFixed(1)}px`);
       el.style.setProperty("--y", `${act.y.toFixed(1)}px`);
@@ -99,7 +112,7 @@ export default function InicioPage() {
       t.push(window.setTimeout(() => { if (!objetivo.current.dentro) Object.assign(objetivo.current, { x: w * 0.62, y: h * 0.55 }); }, 1500));
       t.push(window.setTimeout(() => { if (!objetivo.current.dentro) objetivo.current.r = 0; }, 2900));
     }
-    return () => { cancelAnimationFrame(raf); t.forEach(clearTimeout); };
+    return () => { cancelAnimationFrame(raf); t.forEach(clearTimeout); window.clearTimeout(cierre.current); };
   }, []);
 
   // Entrada escalonada de los bloques marcados con data-reveal.
@@ -148,20 +161,23 @@ export default function InicioPage() {
       <div
         ref={ref}
         className="relative h-[calc(100dvh-3.5rem)] min-h-[460px] w-full touch-pan-y select-none overflow-hidden bg-principal lg:h-[100dvh] lg:cursor-none"
-        style={{ "--x": "50%", "--y": "45%", "--r": "0px" } as React.CSSProperties}
+        style={{ "--x": "50%", "--y": "45%", "--r": "0px", WebkitTouchCallout: "none", WebkitUserSelect: "none" } as React.CSSProperties}
+        onContextMenu={(e) => e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
         onPointerEnter={(e) => apuntar(e.clientX, e.clientY)}
         onPointerMove={(e) => apuntar(e.clientX, e.clientY)}
         onPointerLeave={soltar}
         onPointerDown={(e) => apuntar(e.clientX, e.clientY)}
-        onPointerUp={(e) => { if (e.pointerType !== "mouse") soltar(); }}
-        onPointerCancel={soltar}
+        onPointerUp={(e) => { if (e.pointerType !== "mouse") soltarTactil(); }}
+        onPointerCancel={(e) => { if (e.pointerType !== "mouse") soltarTactil(); else soltar(); }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/inicio/despues.webp"
           alt="Vivienda rehabilitada"
           draggable={false}
-          className="absolute inset-0 h-full w-full object-cover motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
+          style={{ WebkitTouchCallout: "none" } as React.CSSProperties}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -169,8 +185,16 @@ export default function InicioPage() {
           alt="La misma vivienda en desuso"
           draggable={false}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
-          style={{ maskImage: mascara, WebkitMaskImage: mascara }}
+          style={{ maskImage: mascara, WebkitMaskImage: mascara, WebkitTouchCallout: "none" } as React.CSSProperties}
         />
+        <div
+          className={
+            "pointer-events-none absolute left-1/2 top-5 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-principal/70 px-4 py-2 text-sm font-medium text-areia transition-opacity duration-700 sm:hidden " +
+            (tocado ? "opacity-0" : "opacity-100")
+          }
+        >
+          <Hand className="h-4 w-4" /> Toca la casa y mira cómo estaba
+        </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-principal/85 via-principal/30 to-transparent px-6 pb-10 pt-40 lg:px-14 lg:pb-16">
           <div className="flex items-end justify-between gap-8">
             <h1 className="max-w-[14ch] text-[clamp(2.6rem,8.5vw,9rem)] font-semibold leading-[0.9] tracking-[-0.045em] text-areia">

@@ -131,7 +131,8 @@ def ensure_initial_zones(db: Session, ctx: QueryContext | None = None) -> list[s
             m.coverage_status = "pending" if m.coverage_status == "available" else m.coverage_status
             m.priority = max(m.priority, 100)
         db.commit()
-        if m.center_source != "cartociudad_poblacion":
+        # Un centro fijado a mano (p. ej. el casco histórico) no se sustituye.
+        if m.center_source not in ("cartociudad_poblacion", "manual"):
             set_urban_center(db, m, ctx)
         done.append(f"{name} ({ine})")
     return done

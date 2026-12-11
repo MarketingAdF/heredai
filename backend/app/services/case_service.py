@@ -8,7 +8,7 @@ from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.connectors.base import QueryContext
-from app.models import Attachment, Case, CaseParty, ContactLead, LegalTask, Municipality, Ownership, Parcel, Person, PipelineStage, Succession
+from app.models import Attachment, Case, CaseParty, ContactLead, LegalTask, Municipality, Ownership, Parcel, Person, PipelineStage, Property, Succession
 from app.services import audit, scoring
 
 
@@ -143,3 +143,118 @@ def succession_overview(db: Session, case_id: uuid.UUID) -> list[dict]:
     for s in db.scalars(select(Succession).where(Succession.case_id == case_id)).all():
         out.append({"id": str(s.id), "status": s.status, "evidence_level": s.evidence_level, "deceased_person_id": str(s.deceased_person_id) if s.deceased_person_id else None, "death_certificate_obtained": s.death_certificate_obtained, "last_will_certificate_obtained": s.last_will_certificate_obtained, "heirs_declaration": s.heirs_declaration, "notary": s.notary, "notes": s.notes})
     return out
+
+
+BASE_LEGAL_BUSQUEDA = (
+    "Localización de una vía de contacto del titular acreditado documentalmente para proponerle la "
+    "adquisición del inmueble (interés legítimo, art. 6.1.f RGPD, previa ponderación)."
+)
+
+
+def full_search(db: Session, case_id: uuid.UUID, ctx: QueryContext, actor_label: str | None = None, web_enabled: bool = False) -> dict:
+    """Búsqueda completa de titular y contacto por vías legítimas, en un solo paso.
+
+    1. Catastro (datos no protegidos): refresca dirección e inmuebles de la parcela.
+    2. Boletines oficiales ya incorporados: anuncios que citan la referencia catastral o la parcela.
+    3. Titularidad documentada: personas vinculadas al expediente por documento (nota simple, etc.).
+    4. Búsqueda web contextual (si está configurada): solo sobre esas personas, nunca por apellidos.
+    5. Tareas humanas que faltan (nota simple, revisión del Tablón Edictal): se preparan, no se ejecutan.
+    Cada paso dice qué encontró o por qué no pudo hacerse; no se rellena nada por inferencia."""
+    from sqlalchemy import cast, or_ as _or
+    from sqlalchemy.dialects.postgresql import JSONB
+
+    from app.connectors.base import SourceUnreachable
+    from app.models import OfficialNotice
+    from app.services import cadastre_service
+    from app.services.legal import LEGAL_TASK_TEMPLATES
+
+    case = db.get(Case, case_id)
+    if not case:
+        raise ValueError("Expediente no encontrado")
+    p = db.get(Parcel, case.parcel_id) if case.parcel_id else None
+    pasos: list[dict] = []
+
+    # 1. Catastro
+    if p is None:
+        pasos.append({"clave": "catastro", "titulo": "Catastro", "estado": "no_disponible", "detalle": "El expediente no tiene parcela vinculada."})
+    else:
+        try:
+            r = cadastre_service.enrich_parcel_ovc(db, p, ctx)
+            db.commit()
+            n = db.scalar(select(func.count()).select_from(Property).where(Property.parcel_id == p.id)) or 0
+            pasos.append({
+                "clave": "catastro", "titulo": "Catastro (datos públicos)",
+                "estado": "ok" if r == "ok" else "sin_resultado" if r == "sin_datos" else "error",
+                "detalle": f"{n} inmueble(s) en la parcela. Dirección: {p.address or 'no publicada'}." if r == "ok" else f"El Catastro respondió: {r}.",
+                "url": f"https://www1.sedecatastro.gob.es/CYCBienInmueble/OVCListaBienes.aspx?rc1={p.cadastral_ref[:7]}&rc2={p.cadastral_ref[7:14]}",
+            })
+        except SourceUnreachable as e:
+            db.rollback()
+            pasos.append({"clave": "catastro", "titulo": "Catastro (datos públicos)", "estado": "error", "detalle": f"El Catastro no responde ahora ({e}). Vuelve a intentarlo más tarde."})
+
+    # 2. Boletines oficiales
+    anuncios = []
+    if p is not None:
+        conds = [OfficialNotice.case_id == case.id, OfficialNotice.matches.contains(cast([{"rc": p.cadastral_ref}], JSONB)), OfficialNotice.matches.contains(cast([{"parcel_id": str(p.id)}], JSONB))]
+        anuncios = db.scalars(select(OfficialNotice).where(_or(*conds)).order_by(OfficialNotice.pub_date.desc()).limit(20)).all()
+    total_anuncios = db.scalar(select(func.count()).select_from(OfficialNotice)) or 0
+    pasos.append({
+        "clave": "boletines", "titulo": "Boletines oficiales",
+        "estado": "ok" if anuncios else "sin_resultado",
+        "detalle": (f"{len(anuncios)} anuncio(s) citan este inmueble." if anuncios else f"Ninguno de los {total_anuncios} anuncios incorporados cita esta referencia catastral."),
+        "items": [{"titulo": a.title[:200], "fecha": a.pub_date.isoformat(), "url": a.url_html} for a in anuncios],
+    })
+
+    # 3. Titularidad documentada
+    titulares = db.execute(
+        select(Person.id, Person.full_name, CaseParty.role, CaseParty.evidence_level)
+        .join(CaseParty, CaseParty.person_id == Person.id)
+        .where(CaseParty.case_id == case.id, Person.deleted_at.is_(None))
+    ).all()
+    verificada = bool(p) and bool(db.scalar(select(func.count()).select_from(Ownership).where(Ownership.parcel_id == p.id, Ownership.verification_status == "verificado_documental")))
+    pasos.append({
+        "clave": "titularidad", "titulo": "Titularidad",
+        "estado": "ok" if verificada else "pendiente",
+        "detalle": (
+            f"{len(titulares)} persona(s) vinculadas; titularidad verificada con documento." if verificada
+            else "Sin titularidad acreditada. El titular solo se conoce con la nota simple del Registro de la Propiedad (los datos del titular catastral están protegidos)."
+        ),
+        "items": [{"titulo": f"{t.full_name} · {t.role} · {t.evidence_level}"} for t in titulares],
+    })
+
+    # 4. Búsqueda web contextual sobre personas documentadas
+    if not titulares:
+        pasos.append({"clave": "web", "titulo": "Búsqueda de contacto en internet", "estado": "no_disponible", "detalle": "Se hará cuando haya un titular documentado: no se busca a nadie por coincidencias."})
+    elif not web_enabled:
+        pasos.append({"clave": "web", "titulo": "Búsqueda de contacto en internet", "estado": "no_disponible", "detalle": "Búsqueda web sin configurar (falta la clave de Brave Search y presupuesto)."})
+    else:
+        n = 0
+        for t in titulares:
+            try:
+                n += run_contact_research(db, case.id, t.id, BASE_LEGAL_BUSQUEDA, ctx, actor_label)["results"]
+            except (PermissionError, ValueError):
+                continue
+        pasos.append({"clave": "web", "titulo": "Búsqueda de contacto en internet", "estado": "ok" if n else "sin_resultado", "detalle": f"{n} resultado(s) añadidos a Contacto, pendientes de validar por una persona."})
+
+    # 5. Tareas humanas
+    creadas = []
+    pendientes = {"nota_simple"} if not verificada else set()
+    if not anuncios:
+        pendientes.add("revision_edictos_boe")
+    for kind in sorted(pendientes):
+        existe = db.scalar(select(LegalTask.id).where(LegalTask.case_id == case.id, LegalTask.kind == kind, LegalTask.status != "cancelada"))
+        if existe:
+            continue
+        t = LEGAL_TASK_TEMPLATES[kind]
+        db.add(LegalTask(case_id=case.id, kind=kind, title=t["title"], instructions=t["instructions"], legal_basis=t["legal_basis"], official_url=t["official_url"], cost_estimate_eur=t["cost_estimate_eur"]))
+        creadas.append(t["title"])
+    pasos.append({
+        "clave": "tareas", "titulo": "Siguientes pasos (personas)",
+        "estado": "ok",
+        "detalle": ("Tareas preparadas: " + "; ".join(creadas) + ". Están en «Tareas legales»; ninguna se ejecuta sola ni genera coste.") if creadas else "Las tareas necesarias ya estaban preparadas en «Tareas legales».",
+    })
+
+    recompute_case_scores(db, case)
+    audit.record(db, action="busqueda_completa", entity_type="case", entity_id=case.id, case_id=case.id, actor_label=actor_label or "usuario", summary="Búsqueda completa de titular y contacto: " + ", ".join(f"{x['clave']}={x['estado']}" for x in pasos))
+    db.commit()
+    return {"pasos": pasos}

@@ -16,6 +16,7 @@ import EvidenceTab from "@/components/case/EvidenceTab";
 import TasksTab from "@/components/case/TasksTab";
 import DealsTab from "@/components/case/DealsTab";
 import HistoryTab from "@/components/case/HistoryTab";
+import FullSearch from "@/components/case/FullSearch";
 
 const TABS = [
   ["resumen", "Resumen"],
@@ -73,8 +74,9 @@ export default function CaseDetailPage() {
           <div className="mt-1 text-sm text-slate-500">{[c.address, c.municipality, c.province].filter(Boolean).join(" · ")}</div>
           <div className="mt-2 flex flex-wrap gap-1.5"><StageBadge stage={c.stage} /><LevelBadge level={c.scores.abandonment_level} /></div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select className="input w-60" value={c.stage?.id ?? ""} disabled={busy || !can(user, "agent")} onChange={(e) => changeStage(e.target.value)}>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          {can(user, "analyst") && <FullSearch caseId={c.id} onDone={reload} />}
+          <select className="input w-full sm:w-60" value={c.stage?.id ?? ""} disabled={busy || !can(user, "agent")} onChange={(e) => changeStage(e.target.value)}>
             {stages.data?.filter((s) => s.active !== false).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
           {c.lon && <button className="btn-outline" onClick={showOnMap}><MapPinned className="h-4 w-4" /> Ver en mapa</button>}

@@ -131,6 +131,26 @@ def plan_municipality(db: Session, m: Municipality, replace: bool = False) -> in
     return len(cells)
 
 
+def reorder_from_center(db: Session, m: Municipality) -> int:
+    """Reordena las celdas aún sin procesar por distancia al centro actual del municipio (p. ej.
+    tras fijar a mano el casco histórico como punto de partida). Las celdas ya procesadas no se
+    tocan, así no se pierde el avance; las demás se recorren del nuevo centro hacia fuera."""
+    if m.center is None:
+        return 0
+    res = db.execute(
+        text(
+            """WITH orden AS (
+                   SELECT e.id, ROW_NUMBER() OVER (ORDER BY ST_Distance(e.center::geography, m.center::geography), e.ring, e.sector) AS n
+                   FROM exploration_cells e JOIN municipalities m ON m.id = e.municipality_id
+                   WHERE e.municipality_id = :mid AND e.status <> 'done')
+               UPDATE exploration_cells e SET order_index = orden.n FROM orden WHERE e.id = orden.id"""
+        ),
+        {"mid": m.id},
+    )
+    db.commit()
+    return res.rowcount or 0
+
+
 def _cell_bbox_utm(cell: ExplorationCell) -> tuple[tuple[float, float, float, float], int]:
     g = to_shape(cell.geom)
     c = g.representative_point()

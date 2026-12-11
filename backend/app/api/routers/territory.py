@@ -100,6 +100,11 @@ def patch_municipality(ine: str, body: MunicipalityPatch, db: Session = Depends(
         m.coverage_status = "pending"
     if body.center_lon is not None and body.center_lat is not None:
         db.execute(text("UPDATE municipalities SET center = ST_SetSRID(ST_MakePoint(:x,:y),4326), center_source='manual' WHERE id=:id"), {"x": body.center_lon, "y": body.center_lat, "id": m.id})
+        db.commit()
+        db.refresh(m)
+        from app.services.crawler import reorder_from_center
+
+        reorder_from_center(db, m)  # la búsqueda pendiente empieza por el nuevo centro
     audit.record(db, action="actualizar", entity_type="municipality", entity_id=m.id, actor=user, summary=f"Configuración de {m.name}: {changes}")
     db.commit()
     db.refresh(m)

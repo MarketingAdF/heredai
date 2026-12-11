@@ -680,6 +680,18 @@ def web_research(case_id: uuid.UUID, body: ResearchBody, db: Session = Depends(g
         raise HTTPException(404, str(e))
 
 
+@router.post("/cases/{case_id}/full-search")
+def full_search_endpoint(case_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    """Búsqueda completa de titular y contacto por vías legítimas (ver case_service.full_search)."""
+    from app.services.case_service import full_search
+
+    _case(db, case_id)
+    return full_search(
+        db, case_id, QueryContext(actor=user.email, purpose="busqueda_titular_contacto"), user.full_name,
+        web_enabled=bool(get_settings().brave_search_api_key),
+    )
+
+
 # ---------------- Operaciones ----------------
 
 
