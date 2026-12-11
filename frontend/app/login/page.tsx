@@ -33,7 +33,7 @@ export default function LoginPage() {
         <HeredaiMark className="pointer-events-none absolute -bottom-16 -right-24 h-[420px] w-auto text-areia/[0.06] lg:h-[560px]" />
         <HeredaiLogo className="relative h-9 w-auto lg:h-11" />
         <div className="relative mt-16 max-w-md lg:mt-0">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight lg:text-[40px]">Viviendas en desuso en España</h1>
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight lg:text-[40px]">Tu patrimonio en buenas manos</h1>
           <p className="mt-4 text-[15px] leading-relaxed text-bege">
             Detección con datos públicos del Catastro y el IGN, investigación de titularidad por vías legítimas y seguimiento de cada expediente.
           </p>

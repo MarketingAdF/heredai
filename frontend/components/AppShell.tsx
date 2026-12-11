@@ -80,7 +80,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <aside className="flex h-full w-64 flex-col bg-principal py-5">
       <div className="mb-6 px-5">
         <HeredaiLogo className="h-6 w-auto text-areia" />
-        <div className="mt-2 text-[11px] text-bege">Viviendas en desuso</div>
       </div>
       {nav}
       <div className="mx-3 mt-3 rounded-xl bg-areia/8 p-3">

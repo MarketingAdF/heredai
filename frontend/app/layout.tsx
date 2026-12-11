@@ -5,7 +5,7 @@ import { THEME_BOOT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "Heredai",
-  description: "Detección e investigación de viviendas en desuso en España: Catastro, titularidad legítima y CRM",
+  description: "Heredai · uso interno del despacho",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#4a261c" };
