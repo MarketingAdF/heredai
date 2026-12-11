@@ -82,9 +82,10 @@ Resultado correcto con la estructura actual:
 
 | version | postgis | tablas | tablas_sin_rls |
 |---|---|---|---|
-| `7c1e4a9b2d30` | 3.x | 28 | **0** |
+| `fd72663e1b7c` | 3.x | 30 | **0** |
 
-(28 = las 27 tablas de la aplicación + `alembic_version`.)
+(30 = las 29 tablas de la aplicación + `alembic_version`. Archivos aplicados: `001`, `002`
+y `003_anuncios_oficiales.sql`, que añade `official_notices` y `notice_scan_days`.)
 
 `tablas_sin_rls` debe ser siempre **0**: con RLS activado y sin políticas, la API
 pública de Supabase no puede leer ni escribir nada. El backend no se ve afectado porque

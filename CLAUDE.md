@@ -109,5 +109,9 @@ Primer arranque con la BD vacía: se encola la importación de los 8.132 municip
    worker con beat `-B` vía `backend/start-render-free.sh`; `heredai-web` Next.js free con
    `BACKEND_URL` fijado al construir; Redis free) + Supabase (BD y Storage). Sin Netlify
    (decisión del usuario: todo en Render). Sin Docker. Una sola instancia de la API.
-2. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
-3. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.
+2. Importar en Supabase los datos de la entrega del 11-12-2026 (`heredai-importar-datos.sql`,
+   190 anuncios BOE, rastreo de León y Lugo, 13 expedientes): usa metacomandos de psql y
+   pesa 10 MB, no cabe en el SQL Editor; requiere los 8.132 municipios ya importados.
+3. Piloto de León (BOP, BOCYL, palabras clave): lo entregará el otro chat cuando esté probado.
+4. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
+5. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.

@@ -26,7 +26,7 @@ Límites de los planes gratuitos (a tener en cuenta):
   `heredai-api` y `heredai-web` (≈ 7 $/mes cada uno).
 
 Antes de empezar: la estructura de la base de datos ya debe estar aplicada
-(`docs/SUPABASE.md`, comprobación con versión `7c1e4a9b2d30`). Los pasos 3 y siguientes
+(`docs/SUPABASE.md`, comprobación con versión `fd72663e1b7c`). Los pasos 3 y siguientes
 conviene hacerlos **desde el ordenador**, porque hay que copiar valores del archivo `.env`.
 
 ## Paso 1 · Supabase Storage (archivos)

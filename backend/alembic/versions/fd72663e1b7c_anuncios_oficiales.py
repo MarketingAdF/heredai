@@ -1,7 +1,7 @@
 """anuncios oficiales
 
 Revision ID: fd72663e1b7c
-Revises: 56bbb03d9d10
+Revises: 7c1e4a9b2d30
 Create Date: 2026-12-11 00:02:07.546477
 
 """
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = 'fd72663e1b7c'
-down_revision: Union[str, Sequence[str], None] = '56bbb03d9d10'
+down_revision: Union[str, Sequence[str], None] = '7c1e4a9b2d30'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -61,6 +61,9 @@ def upgrade() -> None:
     op.create_index(op.f('ix_official_notices_pub_date'), 'official_notices', ['pub_date'], unique=False)
     op.create_index(op.f('ix_official_notices_status'), 'official_notices', ['status'], unique=False)
     # ### end Alembic commands ###
+    # Supabase: RLS activado (sin políticas) en las tablas nuevas, como en 7c1e4a9b2d30.
+    op.execute("ALTER TABLE notice_scan_days ENABLE ROW LEVEL SECURITY")
+    op.execute("ALTER TABLE official_notices ENABLE ROW LEVEL SECURITY")
 
 
 def downgrade() -> None:
