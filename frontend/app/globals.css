@@ -87,3 +87,13 @@ body { @apply bg-areia text-slate-900 antialiased; font-feature-settings: "cv11"
   }
   [data-reveal].is-in { opacity: 1; transform: none; }
 }
+
+/* Inicio: la foto se acerca despacio al cargar. */
+@keyframes acercar { from { transform: scale(1.08); } to { transform: scale(1); } }
+
+/* Páginas legales */
+.legal h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; color: var(--color-principal); }
+.legal h2 { margin-top: 2.5rem; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+.legal p, .legal li { margin-top: 0.9rem; font-size: 1.0625rem; line-height: 1.65; }
+.legal ul { margin-top: 0.5rem; padding-left: 1.25rem; list-style: disc; }
+.legal a { color: var(--color-principal); text-decoration: underline; text-underline-offset: 3px; }

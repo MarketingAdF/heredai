@@ -6,6 +6,8 @@ import { THEME_BOOT } from "@/lib/theme";
 export const metadata: Metadata = {
   title: "Heredai",
   description: "Heredai · uso interno del despacho",
+  applicationName: "Heredai",
+  appleWebApp: { capable: true, title: "Heredai", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#4a261c" };

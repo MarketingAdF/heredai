@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Hand, MousePointer2 } from "lucide-react";
 import { HeredaiLogo } from "@/components/Logo";
 
 // Inicio: la casa rehabilitada a todo el ancho. Un círculo de bordes difuminados sigue al
 // ratón (o al dedo) y deja ver cómo estaba la misma casa. Debajo, la misma casa cuenta el
 // proceso al hacer scroll y la página cierra con dos campos de color y el nombre.
-const RADIO = 230; // px
 
 const PASOS = [
   {
@@ -24,11 +23,24 @@ const PASOS = [
   },
 ];
 
-const ACCESOS = [
-  { href: "/", label: "Mapa" },
-  { href: "/clasificacion", label: "Clasificación" },
-  { href: "/herencias", label: "Herencias" },
-  { href: "/expedientes", label: "Expedientes" },
+const COLUMNAS = [
+  {
+    titulo: "Plataforma",
+    enlaces: [
+      { href: "/", label: "Mapa" },
+      { href: "/clasificacion", label: "Clasificación" },
+      { href: "/herencias", label: "Herencias" },
+      { href: "/expedientes", label: "Expedientes" },
+    ],
+  },
+  {
+    titulo: "Legal",
+    enlaces: [
+      { href: "/legal/aviso-legal", label: "Aviso legal" },
+      { href: "/legal/privacidad", label: "Privacidad" },
+      { href: "/legal/cookies", label: "Cookies" },
+    ],
+  },
 ];
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -37,16 +49,58 @@ export default function InicioPage() {
   const ref = useRef<HTMLDivElement>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const escena = useRef<HTMLElement>(null);
-  const [activo, setActivo] = useState(false);
+  const [tocado, setTocado] = useState(false);
+  const objetivo = useRef({ x: 0, y: 0, r: 0, dentro: false });
   const [paso, setPaso] = useState(0);
 
-  function mover(x: number, y: number) {
+  function apuntar(x: number, y: number) {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    el.style.setProperty("--x", `${x - r.left}px`);
-    el.style.setProperty("--y", `${y - r.top}px`);
+    Object.assign(objetivo.current, { x: x - r.left, y: y - r.top, dentro: true });
+    if (!tocado) setTocado(true);
   }
+  function soltar() {
+    Object.assign(objetivo.current, { dentro: false, r: 0 });
+  }
+
+  // Lupa del «antes»: sigue al puntero con algo de inercia y crece si se mueve rápido.
+  // Al entrar en la página se abre sola una vez para enseñar que la casa tiene otra cara.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const base = () => Math.max(150, Math.min(el.clientWidth, el.clientHeight) * 0.3);
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    const act = { x: w * 0.5, y: h * 0.45, r: 0 };
+    Object.assign(objetivo.current, { x: act.x, y: act.y, r: 0, dentro: false });
+    let previo = { x: act.x, y: act.y };
+    let velocidad = 0;
+    let raf = 0;
+    const tick = () => {
+      const o = objetivo.current;
+      const k = reducir ? 1 : 0.13;
+      act.x += (o.x - act.x) * k;
+      act.y += (o.y - act.y) * k;
+      velocidad = velocidad * 0.88 + Math.hypot(o.x - previo.x, o.y - previo.y) * 0.12;
+      previo = { x: o.x, y: o.y };
+      const meta = o.dentro ? base() + Math.min(160, velocidad * 7) : o.r;
+      act.r += (meta - act.r) * (reducir ? 1 : 0.09);
+      el.style.setProperty("--x", `${act.x.toFixed(1)}px`);
+      el.style.setProperty("--y", `${act.y.toFixed(1)}px`);
+      el.style.setProperty("--r", `${Math.max(0, act.r).toFixed(1)}px`);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const t: number[] = [];
+    if (!reducir) {
+      t.push(window.setTimeout(() => { if (!objetivo.current.dentro) objetivo.current.r = base() * 1.5; }, 600));
+      t.push(window.setTimeout(() => { if (!objetivo.current.dentro) Object.assign(objetivo.current, { x: w * 0.62, y: h * 0.55 }); }, 1500));
+      t.push(window.setTimeout(() => { if (!objetivo.current.dentro) objetivo.current.r = 0; }, 2900));
+    }
+    return () => { cancelAnimationFrame(raf); t.forEach(clearTimeout); };
+  }, []);
 
   // Entrada escalonada de los bloques marcados con data-reveal.
   useEffect(() => {
@@ -93,27 +147,47 @@ export default function InicioPage() {
     <div ref={raiz} className="bg-areia">
       <div
         ref={ref}
-        className="relative h-[62vh] min-h-[380px] w-full touch-pan-y select-none overflow-hidden bg-slate-200 lg:h-[82vh]"
-        style={{ "--x": "50%", "--y": "50%", "--r": activo ? `${RADIO}px` : "0px", transition: "--r 600ms ease-out" } as React.CSSProperties}
-        onPointerEnter={(e) => { mover(e.clientX, e.clientY); setActivo(true); }}
-        onPointerMove={(e) => mover(e.clientX, e.clientY)}
-        onPointerLeave={() => setActivo(false)}
-        onPointerDown={(e) => { mover(e.clientX, e.clientY); setActivo(true); }}
-        onPointerUp={(e) => { if (e.pointerType !== "mouse") setActivo(false); }}
-        onPointerCancel={() => setActivo(false)}
+        className="relative h-[calc(100dvh-3.5rem)] min-h-[460px] w-full touch-pan-y select-none overflow-hidden bg-principal lg:h-[100dvh] lg:cursor-none"
+        style={{ "--x": "50%", "--y": "45%", "--r": "0px" } as React.CSSProperties}
+        onPointerEnter={(e) => apuntar(e.clientX, e.clientY)}
+        onPointerMove={(e) => apuntar(e.clientX, e.clientY)}
+        onPointerLeave={soltar}
+        onPointerDown={(e) => apuntar(e.clientX, e.clientY)}
+        onPointerUp={(e) => { if (e.pointerType !== "mouse") soltar(); }}
+        onPointerCancel={soltar}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/inicio/despues.webp" alt="Vivienda rehabilitada" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src="/inicio/despues.webp"
+          alt="Vivienda rehabilitada"
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
+        />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/inicio/antes.jpg"
           alt="La misma vivienda en desuso"
           draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
           style={{ maskImage: mascara, WebkitMaskImage: mascara }}
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-principal/80 via-principal/25 to-transparent px-6 pb-8 pt-32 lg:px-14 lg:pb-14">
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-areia lg:text-6xl">Tu futuro hogar ya existe</h1>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-principal/85 via-principal/30 to-transparent px-6 pb-10 pt-40 lg:px-14 lg:pb-16">
+          <div className="flex items-end justify-between gap-8">
+            <h1 className="max-w-[14ch] text-[clamp(2.6rem,8.5vw,9rem)] font-semibold leading-[0.9] tracking-[-0.045em] text-areia">
+              Tu futuro hogar ya existe
+            </h1>
+            <div
+              className={
+                "hidden shrink-0 items-center gap-2 pb-3 text-sm font-medium text-areia transition-opacity duration-700 sm:flex " +
+                (tocado ? "opacity-0" : "opacity-100")
+              }
+            >
+              <MousePointer2 className="hidden h-4 w-4 lg:block" />
+              <Hand className="h-4 w-4 lg:hidden" />
+              <span className="hidden lg:inline">Pasa el ratón y mira cómo estaba</span>
+              <span className="lg:hidden">Toca la casa y mira cómo estaba</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -226,7 +300,7 @@ export default function InicioPage() {
 
       {/* Origen y cierre */}
       <section className="bg-verde text-areia" aria-labelledby="origen">
-        <div className="mx-auto max-w-[1400px] px-6 pb-12 pt-24 lg:px-14 lg:pb-16 lg:pt-40">
+        <div className="mx-auto max-w-[1400px] px-6 pb-8 pt-24 lg:px-14 lg:pb-10 lg:pt-40">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
             <h2 id="origen" data-reveal className="text-[clamp(2.25rem,4.5vw,4rem)] font-semibold leading-none tracking-[-0.035em] text-bege lg:col-span-5">
               Por qué existe Heredai
@@ -237,16 +311,42 @@ export default function InicioPage() {
             </blockquote>
           </div>
 
-          <nav aria-label="Accesos" className="mt-24 flex flex-wrap gap-x-10 gap-y-4 lg:mt-36" data-reveal>
-            {ACCESOS.map((a) => (
-              <Link key={a.href} href={a.href} className="group inline-flex items-center gap-2 text-xl font-medium text-areia transition hover:text-bege lg:text-2xl">
-                {a.label}
-                <ArrowRight className="h-5 w-5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+          <footer className="mt-24 grid gap-12 bg-verde lg:mt-40 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-6">
+              <Link href="/inicio" aria-label="Heredai, inicio" className="inline-block">
+                <HeredaiLogo className="h-9 w-auto text-areia" />
               </Link>
+              <p className="mt-5 max-w-xs text-base leading-relaxed text-bege">Your home already exists.</p>
+            </div>
+            {COLUMNAS.map((c) => (
+              <nav key={c.titulo} aria-label={c.titulo} className="lg:col-span-2">
+                <h3 className="text-sm font-medium text-bege">{c.titulo}</h3>
+                <ul className="mt-4 grid gap-3">
+                  {c.enlaces.map((a) => (
+                    <li key={a.href}>
+                      <Link href={a.href} className="group inline-flex items-center gap-1.5 text-base text-areia transition hover:text-bege">
+                        {a.label}
+                        <ArrowRight className="h-4 w-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ))}
-          </nav>
-
-          <HeredaiLogo className="mt-12 h-auto w-full text-areia lg:mt-16" title="Heredai" />
+            <div className="lg:col-span-2">
+              <h3 className="text-sm font-medium text-bege">Contacto</h3>
+              <Link
+                href="/legal/contacto"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-areia px-5 py-2.5 text-sm font-medium text-verde transition hover:bg-bege active:scale-[0.98]"
+              >
+                Escríbenos <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </footer>
+          <div className="mt-16 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-areia/8 px-5 py-4 text-sm text-bege lg:mt-20">
+            <span>© {new Date().getFullYear()} Heredai</span>
+            <span>Uso interno del despacho</span>
+          </div>
         </div>
       </section>
     </div>
