@@ -7,6 +7,7 @@ import { can, useUser } from "@/lib/hooks";
 import type { CaseDetail } from "@/lib/types";
 import { CONDITION_LABELS, fmtDate, fmtInt, fmtM2, OWNER_STATUS_LABELS, SUCCESSION_LABELS, useLabel } from "@/lib/format";
 import { ErrorBox, EvidenceBadge, Field, KV, Notice, ScoreBar, Spinner } from "@/components/ui";
+import ValuationPanel from "./ValuationPanel";
 
 const PRICE_FIELDS: [string, string][] = [
   ["estimated_price", "Precio estimado"],
@@ -92,6 +93,8 @@ export default function SummaryTab({ c, reload }: { c: CaseDetail; reload: () =>
           )}
           <p className="mt-3 text-[11px] text-slate-500">Los índices son orientativos y no constituyen una decisión jurídica. El desuso de una vivienda solo se considera acreditado tras verificación.</p>
         </section>
+
+        <ValuationPanel caseId={c.id} version={c.updated_at} onSaved={reload} />
 
         <section className="panel p-5">
           <div className="mb-3 flex items-center justify-between">

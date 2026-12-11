@@ -192,6 +192,37 @@ def full_search(db: Session, case_id: uuid.UUID, ctx: QueryContext, actor_label:
             db.rollback()
             pasos.append({"clave": "catastro", "titulo": "Catastro (datos públicos)", "estado": "error", "detalle": f"El Catastro no responde ahora ({e}). Vuelve a intentarlo más tarde."})
 
+    # 1 bis. Metros cuadrados (Catastro) y estudio de mercado (Ministerio de Vivienda)
+    from app.services.valuation import valuation
+
+    valoracion = None
+    try:
+        valoracion = valuation(db, case)
+        sup, mer = valoracion["superficie"], valoracion["mercado"]
+        if sup.get("vivienda_m2"):
+            det = f"{sup['vivienda_m2']} m² construidos de vivienda (≈ {sup['util_aprox_m2']} m² útiles)"
+            if sup.get("viviendas", 0) > 1:
+                det += f" en {sup['viviendas']} viviendas (≈ {sup['m2_por_vivienda']} m² cada una)"
+            if sup.get("otros_usos"):
+                det += "; además " + ", ".join(f"{o['uso'].lower()} {o['m2']} m²" for o in sup["otros_usos"])
+            pasos.append({"clave": "superficie", "titulo": "Superficie (Catastro)", "estado": "ok", "detalle": det + "."})
+        else:
+            pasos.append({"clave": "superficie", "titulo": "Superficie (Catastro)", "estado": "sin_resultado", "detalle": sup.get("motivo") or "El Catastro no detalla la superficie de vivienda."})
+        if mer.get("disponible"):
+            v, cal = mer.get("venta") or {}, mer.get("calculo") or {}
+            partes = []
+            if v.get("eur_m2"):
+                partes.append(f"{v['eur_m2']:.0f} €/m² ({v['ambito']}, {v['periodo']})")
+            if cal.get("valor_mercado"):
+                partes.append(f"valor de mercado ≈ {cal['valor_mercado']:,.0f} €".replace(",", "."))
+            if cal.get("alquiler_mes"):
+                partes.append(f"alquiler ≈ {cal['alquiler_mes']:,.0f} €/mes".replace(",", "."))
+            pasos.append({"clave": "mercado", "titulo": "Precio de la zona y valor (Ministerio de Vivienda)", "estado": "ok", "detalle": "; ".join(partes) + ". Detalle en «Valor y superficie».", "url": (mer.get("fuentes") or [{}])[0].get("url")})
+        else:
+            pasos.append({"clave": "mercado", "titulo": "Precio de la zona y valor (Ministerio de Vivienda)", "estado": "no_disponible", "detalle": mer.get("motivo") or "; ".join(mer.get("avisos") or []) or "Sin datos del Ministerio para este municipio."})
+    except Exception as e:  # el estudio de mercado nunca debe tumbar la búsqueda
+        pasos.append({"clave": "mercado", "titulo": "Precio de la zona y valor (Ministerio de Vivienda)", "estado": "error", "detalle": f"No se pudo calcular ahora: {str(e)[:200]}"})
+
     # 2. Boletines oficiales
     anuncios = []
     if p is not None:
@@ -257,4 +288,4 @@ def full_search(db: Session, case_id: uuid.UUID, ctx: QueryContext, actor_label:
     recompute_case_scores(db, case)
     audit.record(db, action="busqueda_completa", entity_type="case", entity_id=case.id, case_id=case.id, actor_label=actor_label or "usuario", summary="Búsqueda completa de titular y contacto: " + ", ".join(f"{x['clave']}={x['estado']}" for x in pasos))
     db.commit()
-    return {"pasos": pasos}
+    return {"pasos": pasos, "valoracion": valoracion}

@@ -3,7 +3,7 @@ import uuid
 from datetime import date, datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -690,6 +690,14 @@ def full_search_endpoint(case_id: uuid.UUID, db: Session = Depends(get_db), user
         db, case_id, QueryContext(actor=user.email, purpose="busqueda_titular_contacto"), user.full_name,
         web_enabled=bool(get_settings().brave_search_api_key),
     )
+
+
+@router.get("/cases/{case_id}/valoracion")
+def case_valuation(case_id: uuid.UUID, reforma_eur_m2: float | None = Query(None, ge=0, le=5000), db: Session = Depends(get_db), _: User = Depends(current_user)):
+    """Metros cuadrados (Catastro) y estudio de precio de la zona (Ministerio de Vivienda). Orientativo."""
+    from app.services.valuation import valuation
+
+    return valuation(db, _case(db, case_id), reforma_eur_m2)
 
 
 # ---------------- Operaciones ----------------
