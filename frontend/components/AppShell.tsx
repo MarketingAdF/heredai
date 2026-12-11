@@ -78,9 +78,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const side = (
     <aside className="flex h-full w-64 flex-col bg-principal py-5">
-      <div className="mb-6 px-5">
-        <HeredaiLogo className="h-6 w-auto text-areia" />
-      </div>
+      <Link href="/inicio" className="mb-6 block px-5" aria-label="Inicio">
+        <HeredaiLogo className="h-9 w-auto text-areia" />
+      </Link>
       {nav}
       <div className="mx-3 mt-3 rounded-xl bg-areia/8 p-3">
         <div className="truncate text-sm font-medium text-areia">{user.full_name}</div>
