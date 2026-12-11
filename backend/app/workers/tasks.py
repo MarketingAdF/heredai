@@ -37,6 +37,16 @@ def tracked(automation_key: str, source_key: str | None = None):
             db: Session = SessionLocal()
             try:
                 run = db.get(JobRun, uuid.UUID(job_run_id)) if job_run_id else None
+                if run is not None and run.status != "queued":
+                    # Mensaje repetido: con acks_late, si el servidor se reinicia a mitad de una
+                    # tarea (p. ej. por falta de memoria en el plan gratuito), Redis la vuelve a
+                    # entregar y se repetiría en bucle tumbando la API. Solo se ejecuta una vez.
+                    if run.status == "running":
+                        run.status, run.finished_at = "error", _now()
+                        run.error = "Interrumpida por un reinicio del servidor; no se repite automáticamente. Relánzala a mano si hace falta."
+                        db.commit()
+                    log.warning("Tarea %s omitida: su registro %s ya estaba en estado %s", automation_key, job_run_id, run.status)
+                    return {"omitida": True, "estado_previo": run.status}
                 if run is None:
                     run = JobRun(automation_key=automation_key, task_name=fn.__name__, triggered_by=triggered_by, params=params, source_key=source_key)
                     db.add(run)
