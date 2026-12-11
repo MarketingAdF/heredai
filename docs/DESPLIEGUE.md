@@ -76,7 +76,6 @@ GitHub.
    | `S3_ACCESS_KEY` | Access key ID del paso 1 |
    | `S3_SECRET_KEY` | Secret access key del paso 1 |
    | `CORS_ORIGINS` | `https://heredai-web.onrender.com` (se comprueba en el paso 4) |
-   | `BACKEND_URL` | `https://heredai-api.onrender.com` (se comprueba en el paso 4) |
 
 4. Pulsa **Deploy Blueprint** (o **Apply**). La primera vez tarda ≈ 5–10 min.
 

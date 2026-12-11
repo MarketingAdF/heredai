@@ -46,9 +46,10 @@ services:
         value: "22"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
-      # Dirección pública de heredai-api, SIN barra final, p. ej. https://heredai-api.onrender.com
+      # Dirección pública de heredai-api, SIN barra final. Se fija al construir la web:
+      # si cambia, hay que volver a desplegar heredai-web.
       - key: BACKEND_URL
-        sync: false
+        value: https://heredai-api.onrender.com
 
   - type: keyvalue
     name: heredai-redis
