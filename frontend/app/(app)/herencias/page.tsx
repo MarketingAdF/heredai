@@ -276,8 +276,9 @@ function NoticeCard({ n, onChange, canEdit, canCase }: { n: Notice_; onChange: (
               <li key={i} className="rounded-xl border border-slate-200 bg-white p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   {m.rc ? <span className="font-mono text-[13px] font-medium">{m.rc}</span> : <span className="font-medium text-slate-500">Sin localizar</span>}
-                  <span className={clsx("rounded-full px-2 py-0.5 text-xs", m.metodo === "referencia_publicada" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800")}>
-                    {m.metodo === "referencia_publicada" ? "Referencia publicada en el anuncio" : m.metodo === "ultimo_domicilio" ? "Último domicilio · verificar" : "Localizado por dirección · verificar"}
+                  <span className={clsx("rounded-full px-2 py-0.5 text-xs", !m.rc ? "bg-slate-100 text-slate-600" : m.metodo === "referencia_publicada" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800")}>
+                    {!m.rc ? (m.metodo === "ultimo_domicilio" ? "Último domicilio · localizar a mano" : "Localizar a mano")
+                      : m.metodo === "referencia_publicada" ? "Referencia publicada en el anuncio" : m.metodo === "ultimo_domicilio" ? "Último domicilio · verificar" : "Localizado por dirección · verificar"}
                   </span>
                   {m.is_residential === false && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">Uso no residencial</span>}
                 </div>

@@ -162,7 +162,7 @@ def extract(kind: str, lines: list[str], title: str = "") -> dict:
         causante = TREAT_RE.sub("", strip_ids(causante)).strip(" ,.")
     out["causante"] = causante or None
     fecha = _label(lines, "lugar y fecha de fallecimiento", "fecha y lugar de fallecimiento", "fecha del fallecimiento", "fecha de fallecimiento")
-    lugar = _label(lines, "lugar del fallecimiento", "lugar de fallecimiento", "lugar")
+    lugar = _label(lines, "lugar del fallecimiento", "lugar de fallecimiento", "lugar:")
     out["fallecimiento"] = " · ".join(x for x in (fecha, lugar) if x) or None
     if not out["fallecimiento"]:
         m = re.search(r"fallecid[oa](?:\s+en\s+estado\s+de\s+\w+)?\s+en\s+([^,]+?),?\s+el\s+(\d{1,2}\s+de\s+\w+\s+de\s+\d{4})", full)
