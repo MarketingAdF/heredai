@@ -73,3 +73,6 @@ body { @apply bg-areia text-slate-900 antialiased; font-feature-settings: "cv11"
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: #c9c5b6; border-radius: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* Radio del círculo de la página de Inicio (animable) */
+@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
