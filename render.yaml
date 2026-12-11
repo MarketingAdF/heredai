@@ -4,6 +4,9 @@
 #     mismo servicio, el trabajador de tareas con el planificador (Celery worker -B);
 #     ver backend/start-render-free.sh. Se duerme tras 15 min sin uso y tarda ~1 min
 #     en despertar; mientras duerme no corren tareas programadas.
+#   - heredai-web: la web (Next.js), servicio web gratuito. Reenvía /api/* a heredai-api
+#     (BACKEND_URL, que se fija al construir: si cambia, hay que volver a desplegar).
+#     También se duerme tras 15 min sin uso.
 #   - heredai-redis: Redis gratuito y privado para las colas (sin persistencia).
 # La base de datos y los archivos están en Supabase (proyecto propio de HEREDAI).
 # Los valores con `sync: false` los pide Render al crear el Blueprint: se copian del
@@ -28,6 +31,24 @@ services:
           name: heredai-redis
           property: connectionString
       - fromGroup: heredai-config
+
+  - type: web
+    name: heredai-web
+    runtime: node
+    region: frankfurt
+    plan: free
+    numInstances: 1
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -H 0.0.0.0 -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Dirección pública de heredai-api, SIN barra final, p. ej. https://heredai-api.onrender.com
+      - key: BACKEND_URL
+        sync: false
 
   - type: keyvalue
     name: heredai-redis
@@ -63,7 +84,7 @@ envVarGroups:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      # Dirección pública de la web en Netlify, p. ej. https://heredai.netlify.app
+      # Dirección pública de la web (heredai-web), p. ej. https://heredai-web.onrender.com
       - key: CORS_ORIGINS
         sync: false
       # Archivos: Supabase Storage (S3 compatible), bucket privado «heredai»

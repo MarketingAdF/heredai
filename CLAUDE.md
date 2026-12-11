@@ -100,7 +100,8 @@ Primer arranque con la BD vacía: se encola la importación de los 8.132 municip
 
 1. Desplegar en internet según `docs/DESPLIEGUE.md`, **todo en planes gratuitos** (decisión
    del usuario): Render Free (Frankfurt, `render.yaml`: un solo servicio web que ejecuta API +
-   worker con beat `-B` vía `backend/start-render-free.sh`, y Redis free) + Netlify
-   (`netlify.toml`, web) + Supabase (BD y Storage). Sin Docker. Una sola instancia.
+   worker con beat `-B` vía `backend/start-render-free.sh`; `heredai-web` Next.js free con
+   `BACKEND_URL` fijado al construir; Redis free) + Supabase (BD y Storage). Sin Netlify
+   (decisión del usuario: todo en Render). Sin Docker. Una sola instancia de la API.
 2. Conectores de catastros forales (País Vasco y Navarra, 524 municipios).
 3. Probar IA (Anthropic) y búsqueda web (Brave) cuando haya claves y presupuesto.
