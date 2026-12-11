@@ -23,6 +23,7 @@ from app.models.crm import (  # noqa: F401
     LegalTask,
     Activity,
 )
+from app.models.notices import OfficialNotice, NoticeScanDay  # noqa: F401
 from app.models.ops import (  # noqa: F401
     User,
     DataSource,

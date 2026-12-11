@@ -163,6 +163,16 @@ def enrich_properties(db, ctx, cfg):
 
 
 @celery_app.task(bind=True)
+@tracked("anuncios_oficiales", "boe")
+def official_notices(db, ctx, cfg):
+    """Anuncios del BOE: herencias sin herederos conocidos (abintestato), herencias yacentes y bienes
+    de titularidad desconocida. Revisa los últimos días y avanza hacia atrás sin repetir."""
+    from app.services import notices
+
+    return notices.scan(db, ctx, days_back=int(cfg.get("days_back", 1095)), max_days=int(cfg.get("max_days_per_run", 1100)))
+
+
+@celery_app.task(bind=True)
 @tracked("importacion_atom", "catastro_inspire")
 def atom_import(db, ctx, cfg):
     out = {}
