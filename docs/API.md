@@ -126,6 +126,11 @@ generadas por PostGIS). Requieren sesión.
 | GET | `/api/municipalities/{ine}` | Detalle de un municipio (límite, centro, estadísticas) |
 | PATCH | `/api/municipalities/{ine}` | Activar/desactivar investigación, prioridad, ancho de anillo, sectores, centro |
 | POST | `/api/municipalities/import` | Importar límites municipales del IGN (todas o algunas provincias) |
+| GET | `/api/notices` | Anuncios oficiales (BOE) con filtros `kind`, `status`, `zone`, `province`, `urbanas`, `q`; recuentos y cobertura |
+| PATCH | `/api/notices/{id}` | Revisar (`revisado`, `descartado`, `nuevo`) |
+| POST | `/api/notices/{id}/locate` | Repetir la localización de los inmuebles |
+| POST | `/api/notices/{id}/case` | Abrir o enlazar expediente del inmueble `match_index` (nota + evidencia) |
+| POST | `/api/notices/reprocess` | Releer todos los anuncios (administrador) |
 | GET | `/api/classification` | Clasificación de viviendas por nivel (`tier`, `min_score`, `municipality`, `q`, `sin_nota`) con recuentos |
 | POST | `/api/classification/nota-simple` | Preparar notas simples para `parcel_ids` (crea expediente y tarea humana; 402 sin presupuesto) |
 | GET | `/api/crawler/status` | Estado del rastreo: municipios activos, progreso, ETA, programación |

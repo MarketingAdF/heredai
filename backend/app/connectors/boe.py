@@ -46,6 +46,8 @@ def classify_title(title: str) -> str | None:
 
 def phase_of(title: str) -> str:
     t = norm(title)
+    if "subasta" in t or "enajenacion" in t:
+        return "subasta"  # venta de bienes que el Estado ya heredó o adquirió
     if "caducidad" in t:
         return "caducidad"
     if "incoacion" in t or "inicio" in t:
@@ -139,7 +141,7 @@ def _cut_linderos(item: str) -> str:
     return item[:cut].rstrip(" .;,") + "." if cut > 0 else item
 
 
-def extract(kind: str, lines: list[str]) -> dict:
+def extract(kind: str, lines: list[str], title: str = "") -> dict:
     """Campos que el anuncio publica. Si un campo no aparece con su etiqueta, se deja vacío."""
     full = "\n".join(lines)
     out: dict[str, Any] = {}
@@ -148,13 +150,33 @@ def extract(kind: str, lines: list[str]) -> dict:
     if not causante:
         m = re.search(r"heredera? abintestato (?:a favor de la Administraci[oó]n General del Estado )?(?:de |a )?([A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ .'-]{6,80})(?:,|\.|\s+en\s)", full)
         causante = m.group(1).strip() if m else None
+    if not causante:
+        # «… en relación con el causante JULIO EJEMPLO EJEMPLO con NIF …, fallecido …»
+        m = re.search(r"(?:el|la) causante,?\s+(?:D\.ª|Dña\.?|D\.|don|doña)?\s*([A-ZÁÉÍÓÚÑÜ][\wÁÉÍÓÚÑÜáéíóúñü .'-]{5,80}?)(?=\s*,|\s+con\s+(?:N\.?I\.?F|D\.?N\.?I)|\s+fallecid|\s+y\s+)", full)
+        causante = m.group(1).strip() if m else None
+    if not causante and title:
+        # Redacción de las comunidades autónomas: «… como heredera abintestato de Nombre Apellidos.»
+        m = re.search(r"abintestato\s+(?:de|del causante|de la causante)\s+(?!la\s|el\s)(?:D\.ª|Dña\.?|D\.|don|doña)?\s*([A-ZÁÉÍÓÚÑÜ][^.;:]{4,80}?)\.?\s*$", title.strip())
+        causante = m.group(1).strip() if m else None
     if causante:
         causante = TREAT_RE.sub("", strip_ids(causante)).strip(" ,.")
     out["causante"] = causante or None
     fecha = _label(lines, "lugar y fecha de fallecimiento", "fecha y lugar de fallecimiento", "fecha del fallecimiento", "fecha de fallecimiento")
     lugar = _label(lines, "lugar del fallecimiento", "lugar de fallecimiento", "lugar")
     out["fallecimiento"] = " · ".join(x for x in (fecha, lugar) if x) or None
+    if not out["fallecimiento"]:
+        m = re.search(r"fallecid[oa](?:\s+en\s+estado\s+de\s+\w+)?\s+en\s+([^,]+?),?\s+el\s+(\d{1,2}\s+de\s+\w+\s+de\s+\d{4})", full)
+        if m:
+            out["fallecimiento"] = f"{m.group(2)} · {m.group(1)}"
+    if not out["fallecimiento"]:
+        m = re.search(r"falleci[óo]\s+(?:el\s+)?(\d{1,2}\s+de\s+\w+\s+de\s+\d{4})(?:\s+en\s+([^,;]+?(?:\s*\([^)]*\))?))?(?=[,;.]|\s+con\s)", full)
+        if m:
+            out["fallecimiento"] = " · ".join(x for x in (m.group(1), m.group(2)) if x)
     out["ultimo_domicilio"] = _label(lines, "ultimo domicilio", "último domicilio", "domicilio")
+    if not out["ultimo_domicilio"]:
+        m = re.search(r"[úu]ltimo domicilio(?:,\s*seg[úu]n[^,]*,)?\s+en\s+(.+?)(?=,\s*datos|\.\s|\.$|;)", full)
+        if m:
+            out["ultimo_domicilio"] = strip_ids(m.group(1))[:300]
 
     # Bienes: líneas de la relación de bienes (tras «siguientes:») y párrafos que describen fincas.
     bienes: list[str] = []

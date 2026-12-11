@@ -124,6 +124,12 @@ def relocate(notice_id: uuid.UUID, db: Session = Depends(get_db), user: User = D
     return notice_dict(n)
 
 
+@router.post("/notices/reprocess")
+def reprocess_all(db: Session = Depends(get_db), user: User = Depends(require("admin"))):
+    """Relee todos los anuncios guardados con la versión actual del lector (puede tardar minutos)."""
+    return notices.reprocess(db, QueryContext(actor=user.email, purpose="anuncio_oficial:releer"))
+
+
 class CaseBody(BaseModel):
     match_index: int
 

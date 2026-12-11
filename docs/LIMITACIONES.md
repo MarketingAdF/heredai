@@ -15,8 +15,8 @@
 
 2. **Rastreo iniciado, no completado.** León: 1 de 511 celdas procesada en pruebas reales
    (26 parcelas, 21 residenciales, 0 candidatos con indicios). Lugo: plan de 3.873 celdas
-   generado, pendiente. El rastreo diario avanza 20 celdas por municipio y noche
-   (configurable); la estimación inicial es de ≈ 2 h de proceso para León.
+   generado, pendiente. El rastreo diario avanza 50 celdas por municipio y noche
+   (configurable), o el municipio completo si la descarga ATOM funciona.
 
 3. **Importación ATOM** implementada, pero no se pudo completar desde el entorno de
    desarrollo por el bloqueo del punto 1.

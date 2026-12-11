@@ -17,6 +17,7 @@ generan tareas para que una persona los solicite por el cauce oficial y aporte e
 | **Catastro – INSPIRE WFS** (GML) | Geometría de parcela, superficie, edificios: estado de conservación (`functional/declined/ruin`), año, uso, nº viviendas | Gratuito | `ovc.catastro.meh.es/INSPIRE/wfsCP.aspx`, `wfsBU.aspx` (consultas almacenadas GetParcel, GetBuildingByParcel, recuadro) | Sí, por celda del rastreo | Recuadro máximo limitado; no cubre País Vasco ni Navarra | Continua | Media | Intermitente desde la nube |
 | **Catastro – INSPIRE ATOM** | Descarga completa de parcelas y edificios por municipio | Gratuito | `www.catastro.hacienda.gob.es/INSPIRE/...` (feeds ATOM) | Sí (mensual, automatización «Importación ATOM») | Ficheros grandes; no País Vasco ni Navarra | Semestral/mensual | Media | Bloqueado desde la nube durante las pruebas |
 | **Catastro – Foto de fachada** (OVCFotoFachada) | Fotografía de fachada de la parcela | Gratuito | `ovc.catastro.meh.es/OVCServWeb/OVCWcfLibres/OVCFotoFachada.svc/RecuperarFotoFachadaGet?ReferenciaCatastral=RC` | No: solo bajo demanda, una vivienda cada vez desde el navegador (la autorización del Catastro excluye descargas masivas) | © Dirección General del Catastro; no se almacena | Variable | Baja | Responde de forma intermitente; si no hay foto se dice |
+| **IGN – PNOA histórico** (WMS) | Ortofotos de cada año de vuelo 2004-2024 para comparar el tejado y el patio de una vivienda | Gratuito (CC BY 4.0) | `www.ign.es/wms/pnoa-historico` (capas `PNOA2004`…`PNOA2024`) | Solo bajo demanda desde el navegador al abrir una vivienda | Algunos años no tienen vuelo en cada zona | Por vuelo | Baja | Operativa |
 | **Catastro – WMS** | Cartografía catastral (imagen) para la vista «Catastral» | Gratuito | `ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx` | Solo visualización (lo pide el navegador) | Solo imagen | Continua | Baja | Lo carga el navegador del usuario |
 | **IGN – Unidades administrativas** | Límites oficiales de los 8.132 municipios | Gratuito (CC BY 4.0) | API Features / WFS INSPIRE del IGN | Sí (importación inicial y bajo demanda) | — | Anual | Baja | Operativa (8.132 municipios importados en 173 s) |
 | **CartoCiudad** (IGN/CNIG) | Geocodificación de direcciones y portales, con RC asociada | Gratuito (CC BY 4.0) | `www.cartociudad.es/geocoder/api/geocoder` | Sí (buscador global) | Uso razonable | Continua | Baja | Operativa con cortes puntuales |
@@ -25,7 +26,7 @@ generan tareas para que una persona los solicite por el cauce oficial y aporte e
 | **IGN – MDT / relieve** | Sombreado de relieve (vista Terreno) | Gratuito (CC BY 4.0) | WMTS `servicios.idee.es/wmts/mdt` | Visualización | — | Estable | Baja | Operativa con cortes puntuales |
 | **OpenFreeMap** (datos OpenStreetMap) | Vistas Estándar, Minimalista y Oscuro; edificios 3D | Gratuito (ODbL, atribución) | `tiles.openfreemap.org` | Visualización | Uso razonable | Semanal | Baja | Operativa |
 | **Mapzen/AWS Terrain Tiles** | Modelo de elevación para el 3D del terreno | Gratuito | `s3.amazonaws.com/elevation-tiles-prod/terrarium` | Visualización | — | Estable | Baja | Operativa |
-| **BOE – API de datos abiertos** | Sumarios diarios (base para revisar edictos) | Gratuito | `www.boe.es/datosabiertos/api/boe/sumario/AAAAMMDD` (cabecera `Accept` obligatoria) | Solo comprobación de disponibilidad; la revisión de edictos es una tarea manual guiada | — | Diaria (L–S) | Baja | Operativa |
+| **BOE – API de datos abiertos** | Anuncios de declaración de heredero abintestato (persona fallecida sin herederos conocidos), herencias yacentes, investigación patrimonial (inmuebles sin dueño conocido) y subastas del Estado de bienes heredados. Incluye los de la Xunta de Galicia, que también publica en el BOE | Gratuito | `www.boe.es/datosabiertos/api/boe/sumario/AAAAMMDD` (cabecera `Accept` obligatoria) y `www.boe.es/diario_boe/xml.php?id=…` | Sí: automatización «Anuncios oficiales de herencias» (06:50), revisa hasta 3 años atrás sin repetir días | 1 petición/s. Solo se guardan los campos publicados para localizar el inmueble; nunca identificadores ni terceros | Diaria (L–S) | Media | Operativa (verificado: 6 anuncios en 45 días; ver Herencias) |
 
 ## Fuentes protegidas (siempre con intervención humana)
 
@@ -51,3 +52,11 @@ aparecen como «Foral – pendiente». Cada diputación publica servicios distin
 Navarra: IDENA/SITNA; Bizkaia: Catastro de Bizkaia; Álava: GeoEuskadi/Álava; Gipuzkoa:
 b5m). El conector se añadirá por separado sin cambiar el resto de la plataforma
 (`municipalities.cadastre_regime` ya distingue el régimen).
+
+## Fuentes estudiadas y pendientes
+
+| Fuente | Para qué | Estado |
+|---|---|---|
+| OpenStreetMap (Overpass API) | Edificios etiquetados como abandonados o en ruinas, número de plantas | La conexión se corta desde el entorno de pruebas en la nube; pendiente de probar desde el servidor en España |
+| INE – Censo 2021, viviendas vacías por consumo eléctrico | Porcentaje de viviendas vacías por municipio o sección censal, como dato de zona | El API Tempus solo ofrece tablas de 2011 para esta operación; la web del INE dio error de certificado TLS desde el entorno de pruebas (no se desactiva la verificación). Pendiente |
+| Diario Oficial de Galicia | Herencias abintestato de la Xunta | Cubierto a través del BOE (la Xunta publica sus resoluciones en ambos) |

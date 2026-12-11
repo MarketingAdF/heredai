@@ -37,6 +37,7 @@ def test_classify_and_phase():
     assert classify_title("Anuncio ... del acuerdo de inicio de un procedimiento de investigación de la posible titularidad de la Administración General del Estado") == "investigacion"
     assert classify_title("U.R. SUBASTAS GALICIA") is None
     assert phase_of("... sobre acuerdo de caducidad en procedimiento ... abintestato") == "caducidad"
+    assert phase_of("... por la que se anuncia subasta pública al alza ... abintestato") == "subasta"
     assert province_from("Anuncio de la Delegación de Economía y Hacienda de Huelva, sobre acuerdo") == "21"
     assert province_from("Anuncio de la Delegación de Economía y Hacienda en A Coruña sobre") == "15"
     assert province_from("Anuncio de la Delegación de Economía y Hacienda en León, sobre") == "24"

@@ -198,7 +198,7 @@ def ingest(db: Session, boe: BOE, item: dict, kind: str, pub: date, ctx: QueryCo
     if db.scalar(select(OfficialNotice.id).where(OfficialNotice.external_id == item["id"])):
         return None
     lines = boe.document(item["id"])
-    data = extract(kind, lines)
+    data = extract(kind, lines, item.get("title") or "")
     n = OfficialNotice(
         source="boe",
         external_id=item["id"],
@@ -207,7 +207,8 @@ def ingest(db: Session, boe: BOE, item: dict, kind: str, pub: date, ctx: QueryCo
         phase=phase_of(item["title"]),
         title=item["title"][:2000],
         organism=item.get("department"),
-        province=province_from(item["title"]) or province_from(" ".join(lines[-3:])),
+        province=(province_from(item["title"]) or province_from(data.get("ultimo_domicilio") or "")
+                  or province_from(data.get("fallecimiento") or "") or province_from(" ".join(lines[-3:]))),
         url_html=item["url_html"],
         url_pdf=item.get("url_pdf"),
         data=data,
@@ -220,6 +221,39 @@ def ingest(db: Session, boe: BOE, item: dict, kind: str, pub: date, ctx: QueryCo
     except SourceError as e:  # la localización se puede repetir después
         n.matches = [{"aviso": f"Localización pendiente: {e.code}"}]
     return n
+
+
+def reprocess(db: Session, ctx: QueryContext | None = None, ids: list | None = None) -> dict:
+    """Vuelve a leer los anuncios guardados (p. ej. tras mejorar el lector) y a localizar sus bienes.
+    Respeta la revisión humana: no cambia el estado ni el expediente enlazado."""
+    q = select(OfficialNotice)
+    if ids:
+        q = q.where(OfficialNotice.id.in_(ids))
+    out = {"releidos": 0, "errores": 0, "detenido": None}
+    boe = BOE(ctx)
+    try:
+        for n in db.scalars(q.order_by(OfficialNotice.pub_date.desc())).all():
+            try:
+                lines = boe.document(n.external_id)
+            except SourceUnreachable as e:
+                out["detenido"] = str(e)[:300]
+                break
+            except SourceError:
+                out["errores"] += 1
+                continue
+            n.data = extract(n.kind, lines, n.title)
+            n.phase = phase_of(n.title)
+            n.province = (province_from(n.title) or province_from(n.data.get("ultimo_domicilio") or "")
+                          or province_from(n.data.get("fallecimiento") or "") or province_from(" ".join(lines[-3:])))
+            try:
+                locate(db, n, ctx)
+            except SourceError:
+                pass
+            db.commit()
+            out["releidos"] += 1
+    finally:
+        boe.close()
+    return out
 
 
 def scan(db: Session, ctx: QueryContext | None = None, days_back: int = 1095, max_days: int = 120, today: date | None = None, geocode: bool = True) -> dict:

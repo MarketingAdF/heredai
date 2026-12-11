@@ -64,7 +64,7 @@ const KIND_SHORT: Record<string, string> = {
   herencia_yacente: "Herencia yacente",
   investigacion: "Titular desconocido",
 };
-const PHASE: Record<string, string> = { incoacion: "Procedimiento iniciado", caducidad: "Procedimiento caducado", resolucion: "Resolución", otro: "Anuncio" };
+const PHASE: Record<string, string> = { incoacion: "Procedimiento iniciado", caducidad: "Procedimiento caducado", resolucion: "Resolución", subasta: "Subasta del Estado (bienes ya heredados)", otro: "Anuncio" };
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
 const PAGE = 30;
 
@@ -194,7 +194,7 @@ export default function HerenciasPage() {
         (expediente, causante, fallecimiento, último domicilio y bienes) y nunca los números de identificación ni los nombres de otras personas que aparezcan:
         el texto completo se consulta en el BOE. Que el Estado inicie un abintestato no prueba que no haya herederos: el anuncio busca precisamente a quien
         tenga mejor derecho. No se identifica a familiares por apellidos. Los inmuebles localizados por dirección son indicios que hay que verificar con nota simple.
-        En Galicia la heredera abintestato es la Comunidad Autónoma y los anuncios salen en el Diario Oficial de Galicia, no en el BOE (afecta a Lugo); otras comunidades con derecho civil propio también tienen procedimiento y boletín propios.
+        En Galicia la heredera abintestato es la Comunidad Autónoma; sus resoluciones se publican en el DOG y también en el BOE, por lo que aparecen aquí.
       </p>
     </>
   );

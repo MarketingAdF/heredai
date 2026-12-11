@@ -6,6 +6,7 @@ import type { LookupResult, Parcel } from "@/lib/types";
 import { CONDITION_LABELS, fmtDateTime, fmtInt, fmtM2, useLabel } from "@/lib/format";
 import { EvidenceBadge, KV, LevelBadge, Notice, Spinner } from "@/components/ui";
 import { can, useUser } from "@/lib/hooks";
+import HistoricOrtho from "@/components/HistoricOrtho";
 
 export type LookupState = {
   loading: boolean;
@@ -165,6 +166,13 @@ export default function ParcelSheet({
                 <KV k="Estado de proceso" v={p.process_status} />
               </div>
             </section>
+
+            {p.lon != null && p.lat != null && (
+              <section>
+                <div className="label mb-1">Evolución en ortofotos (2004-2024)</div>
+                <HistoricOrtho lon={p.lon} lat={p.lat} compact />
+              </section>
+            )}
 
             {p.buildings.length > 0 && (
               <section>

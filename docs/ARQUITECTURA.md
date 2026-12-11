@@ -51,6 +51,18 @@ Migraciones: Alembic (`backend/alembic`). Documentación interactiva de la API: 
 5. Activar otro municipio es un clic (o `PATCH /api/municipalities/{ine}`): no hay que
    reconstruir nada.
 
+## Herencias y bienes sin dueño (BOE)
+
+`anuncios_oficiales` (06:50) recorre los sumarios del BOE (secciones IV y V-B), elige por el
+título los anuncios de abintestato, herencia yacente e investigación patrimonial, lee su XML y
+guarda solo los campos publicados (`official_notices`). Los días revisados quedan en
+`notice_scan_days`: cada ejecución mira los 3 últimos días y avanza hacia atrás hasta 3 años.
+Cada inmueble se localiza por la referencia catastral publicada (hecho) o por la dirección
+publicada con el portal exacto en CartoCiudad (indicio a verificar; si el número no coincide no
+se asume). Desde la página **Herencias (BOE)** una persona revisa, descarta o abre expediente: se
+añade una nota y una evidencia `anuncio_oficial` con el enlace al BOE. `POST /api/notices/reprocess`
+relee todo con la versión actual del lector.
+
 ## Mapa
 
 - 8 estilos base (`frontend/lib/mapStyles.ts`) independientes de las capas propias

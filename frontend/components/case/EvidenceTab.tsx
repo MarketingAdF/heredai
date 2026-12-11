@@ -7,7 +7,7 @@ import type { CaseDetail } from "@/lib/types";
 import { EVIDENCE_LABELS, fmtDateTime } from "@/lib/format";
 import { Empty, ErrorBox, EvidenceBadge, Field, Modal, Notice, Spinner } from "@/components/ui";
 
-const KINDS: Record<string, string> = { visita: "Visita presencial", documento: "Documento", foto_fachada: "Foto de fachada", ortofoto: "Ortofoto", registro: "Registro", web: "Fuente web", catastro_dato: "Dato catastral", observacion: "Observación", ia_analisis: "Análisis IA" };
+const KINDS: Record<string, string> = { anuncio_oficial: "Anuncio oficial (BOE)", visita: "Visita presencial", documento: "Documento", foto_fachada: "Foto de fachada", ortofoto: "Ortofoto", registro: "Registro", web: "Fuente web", catastro_dato: "Dato catastral", observacion: "Observación", ia_analisis: "Análisis IA" };
 
 export default function EvidenceTab({ c, reload }: { c: CaseDetail; reload: () => void }) {
   const user = useUser();

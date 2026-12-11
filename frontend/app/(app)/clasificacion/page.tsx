@@ -9,6 +9,7 @@ import { can, useApi, useUser } from "@/lib/hooks";
 import type { Municipality } from "@/lib/types";
 import { fmtInt, fmtM2 } from "@/lib/format";
 import { Empty, ErrorBox, LevelBadge, Notice, PageHeader, Spinner } from "@/components/ui";
+import HistoricOrtho from "@/components/HistoricOrtho";
 
 type Tier = "prioritaria" | "revisar" | "sin_indicios" | "ruina" | "pendiente";
 type Item = {
@@ -328,6 +329,12 @@ function Detail({ it }: { it: Item }) {
           )}
           <a href={sede} target="_blank" rel="noreferrer" className="btn-outline"><ExternalLink className="h-4 w-4" /> Sede del Catastro</a>
         </div>
+        {it.lon !== null && it.lat !== null && (
+          <div className="mt-4 max-w-xl">
+            <h3 className="mb-1.5 text-sm font-semibold">Evolución del tejado en ortofotos</h3>
+            <HistoricOrtho lon={it.lon} lat={it.lat} />
+          </div>
+        )}
       </div>
     </div>
   );

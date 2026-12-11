@@ -60,7 +60,7 @@ cp ../.env.example .env            # rellenar SECRET_KEY, FIELD_ENCRYPTION_KEY, 
 .venv/bin/uvicorn app.main:app --port 8000
 .venv/bin/celery -A app.workers.celery_app worker -Q default,crawl -c 2   # ¡colas default,crawl!
 .venv/bin/celery -A app.workers.celery_app beat
-.venv/bin/pytest -q                # 50 pruebas; usa la BD separada inmo_test (TEST_DATABASE_URL)
+.venv/bin/pytest -q                # 57 pruebas; usa la BD separada inmo_test (TEST_DATABASE_URL)
 
 # Frontend (desde frontend/)
 npm ci && npm run dev              # http://localhost:3000 (reenvía /api a BACKEND_URL)
