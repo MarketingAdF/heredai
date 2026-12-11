@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { ExternalLink, MapPin, Save } from "lucide-react";
 import { api } from "@/lib/api";
+import { googleMapsUrl, streetViewUrl } from "@/lib/maps";
 import { can, useUser } from "@/lib/hooks";
 import type { CaseDetail } from "@/lib/types";
 import { CONDITION_LABELS, fmtDate, fmtInt, fmtM2, OWNER_STATUS_LABELS, SUCCESSION_LABELS, useLabel } from "@/lib/format";
@@ -21,6 +22,9 @@ export default function SummaryTab({ c, reload }: { c: CaseDetail; reload: () =>
   const user = useUser();
   const editable = can(user, "agent");
   const p = c.parcel;
+  const punto = { lat: p?.lat ?? c.lat, lon: p?.lon ?? c.lon };
+  const sv = streetViewUrl(punto);
+  const gm = googleMapsUrl(punto);
   const [form, setForm] = useState<Record<string, string>>(() => ({
     title: c.title ?? "",
     owner_status: c.owner_status ?? "",
@@ -159,7 +163,16 @@ export default function SummaryTab({ c, reload }: { c: CaseDetail; reload: () =>
           ) : (
             <div className="text-sm text-slate-500">Sin parcela vinculada.</div>
           )}
-          {p?.links?.sede_catastro && <a className="btn-outline mt-3 w-full" href={p.links.sede_catastro} target="_blank" rel="noreferrer">Abrir en Sede del Catastro</a>}
+          {sv && (
+            <a className="btn-primary mt-3 w-full" href={sv} target="_blank" rel="noreferrer" title="Abre Google Maps en una pestaña nueva">
+              <MapPin className="h-4 w-4" /> Ver la fachada en Street View <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {gm && <a className="btn-outline" href={gm} target="_blank" rel="noreferrer">Google Maps <ExternalLink className="h-3.5 w-3.5" /></a>}
+            {p?.links?.sede_catastro && <a className={gm ? "btn-outline" : "btn-outline col-span-2"} href={p.links.sede_catastro} target="_blank" rel="noreferrer">Sede Catastro <ExternalLink className="h-3.5 w-3.5" /></a>}
+          </div>
+          {sv && <p className="mt-2 text-[11px] text-slate-500">Street View muestra la imagen de Google más cercana; puede tener años y no acredita por sí sola el desuso.</p>}
         </section>
         {p && p.properties.length > 0 && (
           <section className="panel p-5">

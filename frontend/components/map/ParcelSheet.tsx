@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { AlertTriangle, Building, ChevronRight, Copy, ExternalLink, FilePlus2, Globe2, X } from "lucide-react";
+import { AlertTriangle, Building, ChevronRight, Copy, ExternalLink, FilePlus2, Globe2, MapPin, X } from "lucide-react";
+import { streetViewUrl } from "@/lib/maps";
 import type { LookupResult, Parcel } from "@/lib/types";
 import { CONDITION_LABELS, fmtDateTime, fmtInt, fmtM2, useLabel } from "@/lib/format";
 import { EvidenceBadge, KV, LevelBadge, Notice, Spinner } from "@/components/ui";
@@ -225,6 +226,11 @@ export default function ParcelSheet({
             <button className="btn-brand flex-1" disabled={creating || !can(user, "agent")} onClick={() => onCreateCase(p)}>
               {creating ? <Spinner className="h-4 w-4 text-white" /> : <FilePlus2 className="h-4 w-4" />} Crear ficha
             </button>
+          )}
+          {streetViewUrl(p) && (
+            <a href={streetViewUrl(p)!} target="_blank" rel="noreferrer" className="btn-outline" title="Abrir Google Street View en una pestaña nueva">
+              <MapPin className="h-3.5 w-3.5" /> Street View
+            </a>
           )}
           {p.links?.sede_catastro && (
             <a href={p.links.sede_catastro} target="_blank" rel="noreferrer" className="btn-outline" title="Abrir en la Sede Electrónica del Catastro">
