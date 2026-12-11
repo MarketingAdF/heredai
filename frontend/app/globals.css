@@ -97,3 +97,15 @@ body { @apply bg-areia text-slate-900 antialiased; font-feature-settings: "cv11"
 .legal p, .legal li { margin-top: 0.9rem; font-size: 1.0625rem; line-height: 1.65; }
 .legal ul { margin-top: 0.5rem; padding-left: 1.25rem; list-style: disc; }
 .legal a { color: var(--color-principal); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Inicio: marcas de ciudad del mapa 3D */
+.marca-ciudad { position: relative; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.marca-ciudad .marca-texto { order: -1; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; white-space: nowrap; border-radius: 9999px; background: #4a261c; color: #edebe4; padding: 6px 14px; font-size: 13px; line-height: 1.2; box-shadow: 0 10px 30px -12px rgba(74, 38, 28, 0.6); }
+.marca-ciudad .marca-texto b { font-size: 15px; font-weight: 600; }
+.marca-ciudad .marca-texto span { color: #bab5a0; }
+.marca-ciudad .marca-punto { width: 14px; height: 14px; border-radius: 9999px; background: #4a261c; border: 3px solid #edebe4; }
+.marca-ciudad .marca-pulso { position: absolute; bottom: -9px; left: 50%; margin-left: -16px; width: 32px; height: 32px; border-radius: 9999px; background: rgba(74, 38, 28, 0.35); }
+@media (prefers-reduced-motion: no-preference) {
+  .marca-ciudad .marca-pulso { animation: pulso-ciudad 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; }
+}
+@keyframes pulso-ciudad { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }

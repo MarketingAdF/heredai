@@ -8,6 +8,9 @@ import { fmtEur, fmtInt } from "@/lib/format";
 import { LEVEL_COLORS, LEVEL_LABELS, COVERAGE_LABELS } from "@/lib/overlays";
 import { ErrorBox, PageHeader, Spinner, Stat } from "@/components/ui";
 import { DailyBars, HBars } from "@/components/charts";
+import dynamic from "next/dynamic";
+
+const Analytics3D = dynamic(() => import("@/components/dashboard/Analytics3D"), { ssr: false });
 
 type Dash = {
   kpis: Record<string, number>;
@@ -53,6 +56,7 @@ export default function DashboardPage() {
           </select>
         }
       />
+      <div className="mb-5"><Analytics3D /></div>
       <ErrorBox error={error} />
       {loading && !data && <div className="flex justify-center py-16"><Spinner className="h-6 w-6" /></div>}
       {data && (

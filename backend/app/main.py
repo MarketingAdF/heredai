@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routers import admin, cases, catastro, classification, map, notices, territory
+from app.api.routers import admin, analytics, cases, catastro, classification, map, notices, territory
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.services.seed import seed
@@ -85,7 +85,7 @@ app = FastAPI(
 )
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
-for r in (admin.router, territory.router, catastro.router, map.router, cases.router, classification.router, notices.router):
+for r in (admin.router, territory.router, catastro.router, map.router, cases.router, classification.router, notices.router, analytics.router):
     app.include_router(r)
 
 

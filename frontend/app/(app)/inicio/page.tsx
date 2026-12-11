@@ -1,8 +1,15 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Hand, MousePointer2 } from "lucide-react";
 import { HeredaiLogo } from "@/components/Logo";
+import { useApi } from "@/lib/hooks";
+import BeforeAfter from "@/components/home/BeforeAfter";
+import ContactForm, { CONTACTO_EMAIL } from "@/components/home/ContactForm";
+import type { Ciudad } from "@/components/home/Spain3D";
+
+const Spain3D = dynamic(() => import("@/components/home/Spain3D"), { ssr: false });
 
 // Inicio: la casa rehabilitada a todo el ancho. Un círculo de bordes difuminados sigue al
 // ratón (o al dedo) y deja ver cómo estaba la misma casa. Debajo, la misma casa cuenta el
@@ -11,15 +18,15 @@ import { HeredaiLogo } from "@/components/Logo";
 const PASOS = [
   {
     titulo: "La encontramos.",
-    texto: "Cruzamos el Catastro, los boletines oficiales y las ortofotos para localizar viviendas que llevan años cerradas.",
+    texto: "Cruzamos Catastro, boletines oficiales y ortofotos para dar con casas que llevan años con la persiana bajada.",
   },
   {
     titulo: "Le damos una nueva vida.",
-    texto: "Investigamos su situación por vías legítimas y la recuperamos para que vuelva a ser habitable.",
+    texto: "Aclaramos su situación con quien corresponde y por las vías legítimas. Sin atajos: cada paso, documentado.",
   },
   {
     titulo: "Vuelve al mercado.",
-    texto: "Sale de nuevo a la venta o al alquiler, a un precio asequible, para que alguien la viva.",
+    texto: "Sale de nuevo a la venta o al alquiler a un precio asequible, para que vuelva a tener quien la viva.",
   },
 ];
 
@@ -43,6 +50,19 @@ const COLUMNAS = [
   },
 ];
 
+const CIFRAS = [
+  { valor: "943.924", texto: "viviendas con un consumo eléctrico muy bajo", fuente: "INE, Censo 2021" },
+  { valor: "514.303", texto: "vacías y, además, deterioradas", fuente: "INE, Censo 2011" },
+  { valor: "151.431", texto: "vacías en mal estado o en ruina", fuente: "INE, Censo 2011" },
+  { valor: "≈ 55.000", texto: "renuncias a herencias cada año, un 46 % más que en 2015", fuente: "Consejo General del Notariado" },
+];
+
+const PROPIETARIO = [
+  { titulo: "Ponemos orden", texto: "Titularidad, herencia, cargas y estado: sabrás en qué punto está tu casa antes de decidir." },
+  { titulo: "Números claros", texto: "Comparamos arreglar, vender o alquilar para que elijas lo que más rinde y gastes lo justo." },
+  { titulo: "Sin cargar con todo", texto: "Coordinamos los trámites y la obra con profesionales, para que la casa vuelva a estar viva." },
+];
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 export default function InicioPage() {
@@ -53,6 +73,8 @@ export default function InicioPage() {
   const objetivo = useRef({ x: 0, y: 0, r: 0, dentro: false });
   const cierre = useRef<number | undefined>(undefined);
   const [paso, setPaso] = useState(0);
+  const analitica = useApi<{ ciudades: Ciudad[] }>("/analytics/cities");
+  const ciudades = analitica.data?.ciudades ?? [];
 
   function apuntar(x: number, y: number) {
     const el = ref.current;
@@ -177,25 +199,25 @@ export default function InicioPage() {
           alt="Vivienda rehabilitada"
           draggable={false}
           style={{ WebkitTouchCallout: "none" } as React.CSSProperties}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[46%_50%] motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/inicio/antes.jpg"
           alt="La misma vivienda en desuso"
           draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[46%_50%] motion-safe:animate-[acercar_2.4s_cubic-bezier(0.2,0.7,0.2,1)_both]"
           style={{ maskImage: mascara, WebkitMaskImage: mascara, WebkitTouchCallout: "none" } as React.CSSProperties}
         />
         <div
           className={
-            "pointer-events-none absolute left-1/2 top-5 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-principal/70 px-4 py-2 text-sm font-medium text-areia transition-opacity duration-700 sm:hidden " +
+            "pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-principal/70 px-4 py-2 text-sm font-medium text-areia transition-opacity duration-700 sm:hidden " +
             (tocado ? "opacity-0" : "opacity-100")
           }
         >
           <Hand className="h-4 w-4" /> Toca la casa y mira cómo estaba
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-principal/85 via-principal/30 to-transparent px-6 pb-10 pt-40 lg:px-14 lg:pb-16">
+        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-principal/80 via-principal/25 to-transparent px-6 pb-28 pt-8 sm:bottom-0 sm:top-auto sm:bg-gradient-to-t sm:pb-10 sm:pt-40 lg:px-14 lg:pb-16">
           <div className="flex items-end justify-between gap-8">
             <h1 className="max-w-[14ch] text-[clamp(2.6rem,8.5vw,9rem)] font-semibold leading-[0.9] tracking-[-0.045em] text-areia">
               Tu futuro hogar ya existe
@@ -216,7 +238,7 @@ export default function InicioPage() {
       </div>
 
       {/* Planteamiento */}
-      <section className="mx-auto grid max-w-[1400px] gap-10 px-6 pb-28 pt-20 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:pb-44 lg:pt-36">
+      <section className="mx-auto grid max-w-[1400px] gap-10 px-6 pb-24 pt-20 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:pb-36 lg:pt-36">
         <h2
           data-reveal
           className="text-[clamp(2.1rem,5.6vw,6rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-principal lg:col-span-8"
@@ -227,17 +249,56 @@ export default function InicioPage() {
         </h2>
         <div className="flex flex-col justify-end gap-8 lg:col-span-4" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
           <p className="text-lg leading-relaxed text-slate-900 lg:text-xl">
-            En España hay miles de casas cerradas mientras muchas personas no encuentran dónde vivir.
-            Heredai busca esas viviendas en desuso para darles una nueva vida y devolverlas al mercado
-            a un precio asequible.
+            Hay casas que esperan a alguien y personas que esperan una casa. Heredai las acerca:
+            localiza viviendas en desuso, aclara su situación por vías legítimas y ayuda a que vuelvan
+            al mercado a un precio que se pueda pagar.
           </p>
-          <Link
-            href="/"
+          <a
+            href="#contacto-propietario"
             className="group inline-flex w-fit items-center gap-3 rounded-full bg-principal px-7 py-4 text-base font-medium text-areia transition hover:bg-principal-oscuro active:scale-[0.98]"
           >
-            Buscar en el mapa
+            Hablemos de tu casa
             <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-          </Link>
+          </a>
+        </div>
+      </section>
+
+      {/* Cifras del problema */}
+      <section className="bg-principal text-areia" aria-labelledby="cifras">
+        <div className="mx-auto grid max-w-[1400px] gap-14 px-6 py-24 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-36">
+          <div className="lg:col-span-7">
+            <h2 id="cifras" data-reveal className="text-[clamp(2.2rem,4.6vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
+              Hay casas de sobra.
+              <br />
+              Falta abrirlas.
+            </h2>
+            <div data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="mt-12 lg:mt-20">
+              <div className="text-[clamp(4.2rem,13vw,12.5rem)] font-semibold leading-[0.85] tracking-[-0.05em] tabular-nums">
+                <Contador valor={3837328} />
+              </div>
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-areia lg:text-xl">
+                viviendas vacías en España. Casi un millón de ellas apenas gasta luz: nadie las enciende.
+              </p>
+              <p className="mt-3 text-sm text-bege">INE, Censo de Población y Viviendas 2021.</p>
+            </div>
+          </div>
+          <div className="lg:col-span-5 lg:pt-4">
+            <ul className="grid gap-0">
+              {CIFRAS.map((c, i) => (
+                <li key={c.texto} data-reveal style={{ "--d": `${180 + i * 80}ms` } as React.CSSProperties} className="grid grid-cols-[minmax(0,9.5rem)_1fr] items-baseline gap-5 py-5 sm:grid-cols-[11rem_1fr]">
+                  <span className="text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.03em] tabular-nums">{c.valor}</span>
+                  <span>
+                    <span className="block text-base leading-snug text-areia">{c.texto}</span>
+                    <span className="mt-1 block text-sm text-bege">{c.fuente}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p data-reveal className="mt-8 rounded-2xl bg-principal-oscuro p-5 text-base leading-relaxed text-areia">
+              Una casa vacía no es una casa abandonada, y renunciar a una herencia no significa que
+              nadie la quiera. Por eso estudiamos cada caso de uno en uno, con calma y con papeles.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -270,7 +331,7 @@ export default function InicioPage() {
               src="/inicio/despues.webp"
               alt="La vivienda, recuperada"
               className="absolute inset-0 h-full w-full object-cover"
-              style={{ transform: "scale(calc(1.12 - var(--p, 0) * 0.12))" }}
+              style={{ transform: "scale(calc(1.12 - var(--p, 0) * 0.12))", objectPosition: "46% 50%" }}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -279,6 +340,7 @@ export default function InicioPage() {
               className="absolute inset-0 h-full w-full object-cover"
               style={{
                 transform: "scale(calc(1.12 - var(--p, 0) * 0.12))",
+                objectPosition: "46% 50%",
                 clipPath: "inset(0 0 0 calc(var(--w, 0) * 100%))",
               }}
             />
@@ -294,48 +356,166 @@ export default function InicioPage() {
         </div>
       </section>
 
+      {/* Antes y después */}
+      <section className="mx-auto max-w-[1400px] px-6 py-24 lg:px-14 lg:py-36" aria-labelledby="antes-despues">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <h2 id="antes-despues" data-reveal className="text-[clamp(2.1rem,4.6vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-principal lg:col-span-7">
+            Lo que una casa
+            <br />
+            puede volver a ser
+          </h2>
+          <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="text-lg leading-relaxed text-slate-900 lg:col-span-5">
+            Desliza la barra. A la izquierda, cómo están hoy; a la derecha, una recreación de lo que
+            pueden ser con una rehabilitación bien planteada. Las fachadas aguantan más de lo que parece.
+          </p>
+        </div>
+        <div className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-12 lg:gap-8">
+          <figure className="lg:col-span-7" data-reveal>
+            <BeforeAfter antes="/inicio/caso1-antes.webp" despues="/inicio/caso1-despues.webp" altAntes="Edificio de esquina con la fachada deteriorada y pintadas" altDespues="Recreación del mismo edificio rehabilitado" ratio="1343 / 1171" />
+            <figcaption className="mt-3 text-sm text-slate-600">Edificio de esquina en León. Después: recreación orientativa, no un proyecto ejecutado.</figcaption>
+          </figure>
+          <figure className="lg:col-span-5" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+            <BeforeAfter antes="/inicio/caso2-antes.webp" despues="/inicio/caso2-despues.webp" altAntes="Casa tradicional cerrada en una calle empedrada" altDespues="Recreación de la casa rehabilitada" ratio="1086 / 1448" />
+            <figcaption className="mt-3 text-sm text-slate-600">Casa de casco histórico. Después: recreación orientativa.</figcaption>
+          </figure>
+        </div>
+      </section>
+
       {/* Prioridad: primer hogar */}
-      <section className="bg-principal text-areia" aria-labelledby="primer-hogar">
-        <div className="mx-auto grid max-w-[1400px] items-center gap-12 px-6 py-24 lg:grid-cols-12 lg:gap-16 lg:px-14 lg:py-40">
-          <div className="relative aspect-[4/5] overflow-hidden lg:col-span-5" data-reveal>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/inicio/despues.webp"
-              alt="La puerta de entrada de la vivienda recuperada"
-              className="absolute inset-0 h-full w-full object-cover"
-              style={{ objectPosition: "50% 70%", transform: "scale(2.1)", transformOrigin: "50% 72%" }}
-            />
-          </div>
-          <div className="lg:col-span-7">
-            <h2
-              id="primer-hogar"
-              data-reveal
-              className="text-[clamp(2.75rem,6.5vw,6rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
-            >
-              Primero, el primer hogar.
+      <section className="bg-verde text-areia" aria-labelledby="primer-hogar">
+        <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 lg:grid-cols-12 lg:gap-16 lg:px-14 lg:py-36">
+          <div className="lg:col-span-5 lg:pt-6">
+            <h2 id="primer-hogar" data-reveal className="text-[clamp(2.6rem,5.8vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
+              Primero,
+              <br />
+              el primer hogar.
             </h2>
-            <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="mt-8 max-w-xl text-lg leading-relaxed text-areia lg:text-xl">
-              Priorizamos que estas viviendas lleguen a personas que buscan su primer hogar. Una casa
-              recuperada cobra todo su sentido cuando alguien empieza a vivir en ella.
+            <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="mt-8 max-w-md text-lg leading-relaxed text-areia lg:text-xl">
+              Pensamos en quien tiene trabajo, planes y ganas, pero no encuentra una puerta que abrir.
+              Una casa recuperada cobra sentido el día que alguien estrena en ella su propia vida.
             </p>
+            <div data-reveal style={{ "--d": "200ms" } as React.CSSProperties} className="mt-10 grid grid-cols-2 gap-6 border-areia/0">
+              <div>
+                <div className="text-4xl font-semibold tracking-tight tabular-nums">403.854</div>
+                <p className="mt-2 text-sm leading-relaxed text-bege">viviendas cambiaron de manos por herencia en 2024 (Notariado).</p>
+              </div>
+              <div>
+                <div className="text-4xl font-semibold tracking-tight tabular-nums">+46 %</div>
+                <p className="mt-2 text-sm leading-relaxed text-bege">renuncias a herencias al año frente a 2015: unas 55.000.</p>
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-4 lg:col-span-7 lg:grid-cols-5">
+            <div className="relative aspect-[4/3] overflow-hidden lg:col-span-5" data-reveal>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/inicio/hogar-baile.webp" alt="Una pareja baila en el salón de su casa" loading="lazy" className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[1.6s] hover:scale-[1.03]" />
+            </div>
+            <div className="relative aspect-[16/9] overflow-hidden lg:col-span-3" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/inicio/hogar-abrazo.webp" alt="Una pareja se abraza en la casa que están reformando" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "60% 35%" }} />
+            </div>
+            <p className="self-end text-base leading-relaxed text-bege lg:col-span-2" data-reveal style={{ "--d": "200ms" } as React.CSSProperties}>
+              La obra se acaba. Lo que empieza dentro, no.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Dónde estamos: mapa 3D */}
+      <section className="relative bg-areia" aria-labelledby="donde">
+        <div className="mx-auto grid max-w-[1400px] gap-8 px-6 pt-24 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:pt-36">
+          <h2 id="donde" data-reveal className="text-[clamp(2.1rem,4.6vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-principal lg:col-span-7">
+            Empezamos por el noroeste
+          </h2>
+          <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="text-lg leading-relaxed text-slate-900 lg:col-span-5">
+            León y Lugo son las primeras ciudades que recorremos, calle a calle, del centro hacia fuera.
+            Cada punto del mapa es trabajo hecho; el resto de España, trabajo por hacer.
+          </p>
+        </div>
+        <div className="relative mt-10 h-[70vh] min-h-[420px] w-full lg:mt-14 lg:h-[82vh]">
+          <Spain3D ciudades={ciudades} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 grid grid-cols-2 gap-2 px-4 pb-4 sm:flex sm:flex-wrap sm:gap-3 sm:px-6 sm:pb-6 lg:px-14 lg:pb-10">
+            {ciudades.map((c) => (
+              <div key={c.ine} className="rounded-2xl bg-white/95 px-3 py-2.5 text-slate-900 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.4)] sm:px-5 sm:py-3">
+                <div className="text-base font-semibold text-principal">{c.name}</div>
+                <div className="text-xs tabular-nums sm:text-sm">{c.residenciales.toLocaleString("es-ES")} analizadas · {c.con_indicios.toLocaleString("es-ES")} con indicios</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Propietarios */}
+      <section className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 lg:grid-cols-12 lg:gap-16 lg:px-14 lg:py-36" aria-labelledby="propietarios">
+        <div className="relative aspect-[4/5] overflow-hidden lg:col-span-5" data-reveal>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/inicio/caso2-antes.webp" alt="Puerta cerrada de una casa antigua" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "38% 60%", transform: "scale(1.35)", transformOrigin: "38% 62%" }} />
+        </div>
+        <div className="flex flex-col justify-center lg:col-span-7">
+          <h2 id="propietarios" data-reveal className="text-[clamp(2.3rem,5vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-principal">
+            ¿Tienes una casa
+            <br />
+            en desuso?
+          </h2>
+          <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="mt-8 max-w-xl text-lg leading-relaxed text-slate-900 lg:text-xl">
+            Que una casa no se use no significa que no valga. Te ayudamos a sacarle el máximo partido
+            sin que te cueste un disgusto: arreglarla, venderla o alquilarla, con números claros y
+            gastando lo justo.
+          </p>
+          <ul className="mt-10 grid gap-6 sm:grid-cols-3">
+            {PROPIETARIO.map((p, i) => (
+              <li key={p.titulo} data-reveal style={{ "--d": `${160 + i * 80}ms` } as React.CSSProperties}>
+                <div className="text-lg font-semibold text-slate-900">{p.titulo}</div>
+                <p className="mt-2 text-base leading-relaxed text-slate-700">{p.texto}</p>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="#contacto-propietario"
+            data-reveal
+            className="group mt-12 inline-flex w-fit items-center gap-3 rounded-full bg-principal px-7 py-4 text-base font-medium text-areia transition hover:bg-principal-oscuro active:scale-[0.98]"
+          >
+            Cuéntanos tu caso
+            <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+          </a>
+        </div>
+      </section>
+
+      {/* Contacto */}
+      <section id="contacto" className="scroll-mt-16 bg-bege/45" aria-labelledby="contacto-titulo">
+        <span id="contacto-propietario" className="block scroll-mt-16" aria-hidden />
+        <span id="contacto-ayuntamiento" aria-hidden />
+        <span id="contacto-busco" aria-hidden />
+        <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 lg:grid-cols-12 lg:gap-16 lg:px-14 lg:py-32">
+          <div className="lg:col-span-4">
+            <h2 id="contacto-titulo" data-reveal className="text-[clamp(2.3rem,4.6vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-principal">
+              Abramos la puerta
+            </h2>
+            <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="mt-6 text-lg leading-relaxed text-slate-900">
+              Tanto si tienes una casa como si buscas una, o si gestionas un municipio con viviendas
+              dormidas: escríbenos y lo vemos juntos.
+            </p>
+          </div>
+          <div className="lg:col-span-8" data-reveal style={{ "--d": "160ms" } as React.CSSProperties}>
+            <ContactForm />
           </div>
         </div>
       </section>
 
       {/* Origen y cierre */}
       <section className="bg-verde text-areia" aria-labelledby="origen">
-        <div className="mx-auto max-w-[1400px] px-6 pb-8 pt-24 lg:px-14 lg:pb-10 lg:pt-40">
+        <div className="mx-auto max-w-[1400px] px-6 pb-8 pt-24 lg:px-14 lg:pb-10 lg:pt-36">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
             <h2 id="origen" data-reveal className="text-[clamp(2.25rem,4.5vw,4rem)] font-semibold leading-none tracking-[-0.035em] text-bege lg:col-span-5">
               Por qué existe Heredai
             </h2>
             <blockquote data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="text-2xl font-medium leading-snug tracking-tight lg:col-span-7 lg:text-[2.25rem]">
-              La idea nació con la falta de vivienda: si faltan casas, ninguna de las que ya están
-              construidas debería quedarse en desuso.
+              Nació de una cuenta que no sale: si faltan casas, ninguna de las que ya están construidas
+              debería quedarse esperando.
             </blockquote>
           </div>
 
-          <footer className="mt-24 grid gap-12 bg-verde lg:mt-40 lg:grid-cols-12 lg:gap-8">
+          <footer className="mt-24 grid gap-12 bg-verde lg:mt-36 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-6">
               <Link href="/inicio" aria-label="Heredai, inicio" className="inline-block">
                 <HeredaiLogo className="h-9 w-auto text-areia" />
@@ -359,20 +539,46 @@ export default function InicioPage() {
             ))}
             <div className="lg:col-span-2">
               <h3 className="text-sm font-medium text-bege">Contacto</h3>
-              <Link
-                href="/legal/contacto"
+              <a
+                href="#contacto"
                 className="mt-4 inline-flex items-center gap-2 rounded-full bg-areia px-5 py-2.5 text-sm font-medium text-verde transition hover:bg-bege active:scale-[0.98]"
               >
                 Escríbenos <ArrowRight className="h-4 w-4" />
-              </Link>
+              </a>
+              <a href={`mailto:${CONTACTO_EMAIL}`} className="mt-3 block break-all text-sm text-bege hover:text-areia">{CONTACTO_EMAIL}</a>
             </div>
           </footer>
           <div className="mt-16 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-areia/8 px-5 py-4 text-sm text-bege lg:mt-20">
             <span>© {new Date().getFullYear()} Heredai</span>
-            <span>Uso interno del despacho</span>
+            <span>Cifras: INE (Censos 2011 y 2021) y Consejo General del Notariado</span>
           </div>
         </div>
       </section>
     </div>
   );
+}
+
+function Contador({ valor }: { valor: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState(valor);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setN(0);
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const paso = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1800);
+        setN(Math.round(valor * (1 - Math.pow(1 - k, 4))));
+        if (k < 1) raf = requestAnimationFrame(paso);
+      };
+      raf = requestAnimationFrame(paso);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [valor]);
+  return <span ref={ref}>{n.toLocaleString("es-ES")}</span>;
 }
