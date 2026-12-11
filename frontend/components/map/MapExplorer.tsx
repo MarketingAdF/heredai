@@ -18,6 +18,7 @@ import { fmtInt, fmtNum, OWNER_STATUS_LABELS } from "@/lib/format";
 import { LevelBadge, StageBadge, Spinner } from "@/components/ui";
 import StyleSwitcher from "./StyleSwitcher";
 import LayerPanel from "./LayerPanel";
+import CaseFilter, { EMPTY_CASE_FILTER, matchCaseFilter, type CaseFilterValue } from "./CaseFilter";
 import ParcelSheet, { type LookupState } from "./ParcelSheet";
 
 const VIEW_KEY = "ii.mapview.v1";
@@ -119,16 +120,23 @@ export default function MapExplorer() {
   }, []);
 
   // ---------- datos CRM ----------
+  const [allCases, setAllCases] = useState<GeoJSON.Feature[]>([]);
+  const [caseFilter, setCaseFilter] = useState<CaseFilterValue>(EMPTY_CASE_FILTER);
   const loadCases = useCallback(async () => {
     try {
       const fc = await api<GeoJSON.FeatureCollection>("/map/cases.geojson");
-      stateRef.current = { ...stateRef.current, casesData: fc };
-      const src = mapRef.current?.getSource(`${PREFIX}cases`) as { setData?: (d: unknown) => void } | undefined;
-      src?.setData?.(fc);
+      setAllCases(fc.features);
     } catch {
       /* el mapa sigue funcionando sin expedientes */
     }
   }, []);
+  // El filtro se aplica a los datos (no a la capa) para que los grupos de puntos cuenten solo lo filtrado.
+  useEffect(() => {
+    const fc: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: allCases.filter((f) => matchCaseFilter(f, caseFilter)) };
+    stateRef.current = { ...stateRef.current, casesData: fc };
+    const src = mapRef.current?.getSource(`${PREFIX}cases`) as { setData?: (d: unknown) => void } | undefined;
+    src?.setData?.(fc);
+  }, [allCases, caseFilter]);
 
   const setSelection = useCallback((p: Parcel | null) => {
     const geo = selectionGeo(p);
@@ -435,6 +443,10 @@ export default function MapExplorer() {
               {z.name}
             </button>
           ))}
+        </div>
+        <CaseFilter features={allCases} value={caseFilter} onChange={setCaseFilter} />
+        <div className="sm:hidden">
+          <LayerPanel visibility={visibility} onToggle={toggle} terrain3d={terrain3d} onTerrain={setTerrain} defaultOpen={false} />
         </div>
         {zoomHint && (
           <div className="glass pointer-events-auto hidden items-center gap-2 px-3 py-2 text-xs text-slate-600 md:flex">

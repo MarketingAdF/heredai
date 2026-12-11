@@ -15,6 +15,7 @@ export default function CasesPage() {
   const [stage, setStage] = useState("");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("actualizados");
+  const [contact, setContact] = useState<"" | "true" | "false">("");
   const [open, setOpen] = useState(false);
   const stages = useApi<Stage[]>("/pipeline-stages");
   const all = useApi<{ total: number; items: CaseSummary[] }>("/cases?limit=500&sort=actualizados");
@@ -22,8 +23,9 @@ export default function CasesPage() {
     const p = new URLSearchParams({ sort, limit: "500" });
     if (stage) p.set("stage", stage);
     if (q.trim()) p.set("q", q.trim());
+    if (contact) p.set("contact_known", contact);
     return p.toString();
-  }, [stage, q, sort]);
+  }, [stage, q, sort, contact]);
   const { data, error, loading } = useApi<{ total: number; items: CaseSummary[] }>(`/cases?${qs}`);
 
   const counts = useMemo(() => {
@@ -67,8 +69,13 @@ export default function CasesPage() {
       </div>
       <div className="panel overflow-hidden">
         <div className="flex flex-wrap gap-2 border-b border-slate-100 p-3">
-          <input className="input max-w-sm" placeholder="Filtrar por código, título, dirección o RC…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <select className="input w-56" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <input className="input w-full sm:max-w-sm" placeholder="Filtrar por código, título, dirección o RC…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select className="input min-w-0 flex-1 sm:w-48 sm:flex-none" value={contact} onChange={(e) => setContact(e.target.value as "" | "true" | "false")} aria-label="Filtrar por contacto">
+            <option value="">Contacto: todos</option>
+            <option value="true">Contacto conocido</option>
+            <option value="false">Sin contacto</option>
+          </select>
+          <select className="input min-w-0 flex-1 sm:w-56 sm:flex-none" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar">
             <option value="actualizados">Actualizados recientemente</option>
             <option value="recientes">Más recientes</option>
             <option value="abandono">Índice de desuso</option>

@@ -86,7 +86,7 @@ export type CaseSummary = {
   conservation_state: string | null;
   scores: Scores;
   prices: Record<string, number | null>;
-  contact: { person: string | null; channel: string | null; status: string | null; last_contact_at: string | null; next_followup_at: string | null; result?: string | null; leads_confirmed?: number };
+  contact: { person: string | null; channel: string | null; status: string | null; last_contact_at: string | null; next_followup_at: string | null; result?: string | null; leads_confirmed?: number; known?: boolean };
   next_action: string | null;
   priority: number;
   registry_status: string | null;

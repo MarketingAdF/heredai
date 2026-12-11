@@ -11,27 +11,29 @@ export default function LayerPanel({
   onToggle,
   terrain3d,
   onTerrain,
+  defaultOpen = true,
 }: {
   visibility: Record<OverlayKey, boolean>;
   onToggle: (k: OverlayKey) => void;
   terrain3d: boolean;
   onTerrain: (v: boolean) => void;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(defaultOpen);
   if (!open) {
     return (
-      <button className="glass pointer-events-auto flex items-center gap-2 px-3 py-2 text-sm font-medium" onClick={() => setOpen(true)}>
+      <button className="glass pointer-events-auto flex items-center gap-2 px-3 py-2 text-xs font-medium sm:text-sm" onClick={() => setOpen(true)}>
         <Layers className="h-4 w-4" /> Capas
       </button>
     );
   }
   return (
-    <div className="glass pointer-events-auto w-72 overflow-hidden">
+    <div className="glass pointer-events-auto w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden">
       <div className="flex items-center justify-between border-b border-slate-200/70 px-4 py-2.5">
         <div className="flex items-center gap-2 text-sm font-semibold"><Layers className="h-4 w-4" /> Capas</div>
         <button className="btn-ghost p-1" onClick={() => setOpen(false)} aria-label="Ocultar capas"><X className="h-4 w-4" /></button>
       </div>
-      <div className="max-h-[calc(100vh-260px)] overflow-y-auto px-2 py-2">
+      <div className="max-h-[calc(100dvh-260px)] overflow-y-auto px-2 py-2">
         {Object.entries(GROUPS).map(([g, label]) => (
           <div key={g} className="mb-1">
             <div className="label px-2 pb-1 pt-2">{label}</div>

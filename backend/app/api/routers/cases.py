@@ -18,7 +18,7 @@ from app.models import (
 )
 from app.models.people import EVIDENCE_LEVELS, OWNER_STATUSES
 from app.services import audit, cadastre_service, costs, crawler
-from app.services.case_service import case_summary, recompute_case_scores, succession_overview
+from app.services.case_service import case_summary, contact_known_clause, recompute_case_scores, succession_overview
 from app.services.legal import LEGAL_TASK_TEMPLATES
 from app.services.storage import get_storage
 
@@ -105,6 +105,7 @@ def list_cases(
     owner_status: str | None = None,
     succession_pending: bool | None = None,
     has_contact: bool | None = None,
+    contact_known: bool | None = None,
     include_terminal: bool = True,
     limit: int = 100,
     offset: int = 0,
@@ -130,6 +131,8 @@ def list_cases(
         stmt = stmt.where(or_(Case.owner_status.in_(("titular_fallecido_acreditado", "posible_sucesion", "indicios_fallecimiento_pendientes", "herencia_en_tramitacion")), Case.succession_status.in_(("sin_verificar", "comunidad_hereditaria", "en_tramitacion", "yacente"))))
     if has_contact:
         stmt = stmt.where(Case.id.in_(select(ContactLead.case_id).where(ContactLead.validation_status.in_(("identidad_confirmada", "coincidencia_probable")))))
+    if contact_known is not None:
+        stmt = stmt.where(contact_known_clause() if contact_known else ~contact_known_clause())
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     if sort == "superficie":
         order = Parcel.built_area_m2.desc().nulls_last()

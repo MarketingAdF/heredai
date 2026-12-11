@@ -4,12 +4,22 @@ from __future__ import annotations
 import uuid
 
 from geoalchemy2.shape import to_shape
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.connectors.base import QueryContext
 from app.models import Attachment, Case, CaseParty, ContactLead, LegalTask, Municipality, Ownership, Parcel, Person, PipelineStage, Succession
 from app.services import audit, scoring
+
+
+def contact_known_clause():
+    """Expediente con vía de contacto conocida: persona o canal anotados en la ficha, o una vía de
+    contacto con la identidad confirmada por una persona (las coincidencias probables no cuentan)."""
+    return or_(
+        func.nullif(func.trim(Case.contact_person), "").is_not(None),
+        func.nullif(func.trim(Case.contact_channel), "").is_not(None),
+        exists().where(ContactLead.case_id == Case.id, ContactLead.validation_status == "identidad_confirmada"),
+    )
 
 
 def recompute_case_scores(db: Session, c: Case) -> None:
@@ -80,6 +90,8 @@ def case_summary(db: Session, c: Case) -> dict:
             "next_followup_at": c.next_followup_at.isoformat() if c.next_followup_at else None,
             "result": c.contact_result,
             "validated_leads": contacts,
+            "known": bool((c.contact_person or "").strip() or (c.contact_channel or "").strip())
+            or bool(db.scalar(select(func.count()).select_from(ContactLead).where(ContactLead.case_id == c.id, ContactLead.validation_status == "identidad_confirmada"))),
         },
         "next_action": c.next_action,
         "priority": c.priority,

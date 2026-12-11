@@ -60,7 +60,9 @@ def cases_geojson(db: Session = Depends(get_db), _: User = Depends(current_user)
                       COALESCE(c.abandonment_score, 0), COALESCE(c.abandonment_level, ''), COALESCE(c.commercial_score, 0),
                       COALESCE(c.legal_complexity_score, 0), c.contact_status,
                       EXISTS(SELECT 1 FROM ownerships o WHERE o.parcel_id = c.parcel_id AND o.verification_status = 'verificado_documental') AS verified_owner,
-                      ST_X(p.centroid), ST_Y(p.centroid)
+                      ST_X(p.centroid), ST_Y(p.centroid),
+                      (NULLIF(TRIM(c.contact_person), '') IS NOT NULL OR NULLIF(TRIM(c.contact_channel), '') IS NOT NULL
+                       OR EXISTS(SELECT 1 FROM contact_leads l WHERE l.case_id = c.id AND l.validation_status = 'identidad_confirmada')) AS contact_known  -- = case_service.contact_known_clause
                FROM cases c JOIN pipeline_stages s ON s.id = c.stage_id JOIN parcels p ON p.id = c.parcel_id
                WHERE c.deleted_at IS NULL AND p.centroid IS NOT NULL"""
         )
@@ -78,6 +80,7 @@ def cases_geojson(db: Session = Depends(get_db), _: User = Depends(current_user)
                     "commercial": r[10], "legal": r[11], "verified_owner": r[13],
                     "succession": r[6] in ("titular_fallecido_acreditado", "posible_sucesion", "herencia_en_tramitacion", "indicios_fallecimiento_pendientes") or r[7] in ("comunidad_hereditaria", "en_tramitacion", "yacente"),
                     "contacted": r[3] in contacted,
+                    "contact_known": bool(r[16]),
                     "opportunity": r[10] >= 50 or r[3] in ("interesado_vender", "visita_pendiente", "oferta_realizada", "negociacion"),
                 },
             }
