@@ -17,7 +17,7 @@ export default function BeforeAfter({ antes, despues, altAntes, altDespues, rati
   return (
     <div
       ref={box}
-      className="relative w-full touch-pan-y select-none overflow-hidden bg-bege"
+      className="relative w-full touch-pan-y select-none overflow-hidden rounded-[2rem] bg-bege"
       style={{ aspectRatio: ratio, WebkitTouchCallout: "none" } as React.CSSProperties}
       onPointerDown={(e) => { arrastrando.current = true; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); mover(e.clientX); }}
       onPointerMove={(e) => { if (arrastrando.current || e.pointerType === "mouse") mover(e.clientX); }}

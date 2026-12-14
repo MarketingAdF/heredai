@@ -90,6 +90,7 @@ body { @apply bg-areia text-slate-900 antialiased; font-feature-settings: "cv11"
 
 /* Inicio: la foto se acerca despacio al cargar. */
 @keyframes acercar { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 /* Páginas legales */
 .legal h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; color: var(--color-principal); }

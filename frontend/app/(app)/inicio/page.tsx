@@ -182,7 +182,7 @@ export default function InicioPage() {
     <div ref={raiz} className="bg-areia">
       <div
         ref={ref}
-        className="relative h-[calc(100dvh-3.5rem)] min-h-[460px] w-full touch-pan-y select-none overflow-hidden bg-principal lg:h-[100dvh] lg:cursor-none"
+        className="relative h-[calc(100dvh-3.5rem)] min-h-[520px] w-full touch-pan-y select-none overflow-hidden bg-principal lg:h-[max(100dvh,min(75vw,125dvh))] lg:cursor-none"
         style={{ "--x": "50%", "--y": "45%", "--r": "0px", WebkitTouchCallout: "none", WebkitUserSelect: "none" } as React.CSSProperties}
         onContextMenu={(e) => e.preventDefault()}
         onDragStart={(e) => e.preventDefault()}
@@ -217,9 +217,9 @@ export default function InicioPage() {
         >
           <Hand className="h-4 w-4" /> Toca la casa y mira cómo estaba
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-principal/80 via-principal/25 to-transparent px-6 pb-28 pt-8 sm:bottom-0 sm:top-auto sm:bg-gradient-to-t sm:pb-10 sm:pt-40 lg:px-14 lg:pb-16">
+        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-principal/70 via-principal/15 to-transparent px-6 pb-16 pt-8 sm:bottom-0 sm:top-auto lg:bottom-[max(0px,calc(100%-100dvh))] sm:bg-gradient-to-t sm:from-principal/65 sm:via-principal/10 sm:pb-10 sm:pt-24 lg:px-14 lg:pb-14">
           <div className="flex items-end justify-between gap-8">
-            <h1 className="max-w-[14ch] text-[clamp(2.6rem,8.5vw,9rem)] font-semibold leading-[0.9] tracking-[-0.045em] text-areia">
+            <h1 className="max-w-[14ch] text-[clamp(2.4rem,7vw,7.5rem)] font-semibold leading-[0.9] tracking-[-0.045em] text-areia">
               Tu futuro hogar ya existe
             </h1>
             <div
@@ -265,40 +265,37 @@ export default function InicioPage() {
 
       {/* Cifras del problema */}
       <section className="bg-principal text-areia" aria-labelledby="cifras">
-        <div className="mx-auto grid max-w-[1400px] gap-14 px-6 py-24 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-36">
-          <div className="lg:col-span-7">
-            <h2 id="cifras" data-reveal className="text-[clamp(2.2rem,4.6vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
+        <div className="mx-auto max-w-[1400px] px-6 py-24 lg:px-14 lg:py-36">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <h2 id="cifras" data-reveal className="text-[clamp(2.2rem,4.6vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em] lg:col-span-7">
               Hay casas de sobra.
               <br />
               Falta abrirlas.
             </h2>
-            <div data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="mt-12 lg:mt-20">
-              <div className="text-[clamp(4.2rem,13vw,12.5rem)] font-semibold leading-[0.85] tracking-[-0.05em] tabular-nums">
-                <Contador valor={3837328} />
-              </div>
-              <p className="mt-5 max-w-lg text-lg leading-relaxed text-areia lg:text-xl">
-                viviendas vacías en España. Casi un millón de ellas apenas gasta luz: nadie las enciende.
-              </p>
-              <p className="mt-3 text-sm text-bege">INE, Censo de Población y Viviendas 2021.</p>
-            </div>
-          </div>
-          <div className="lg:col-span-5 lg:pt-4">
-            <ul className="grid gap-0">
-              {CIFRAS.map((c, i) => (
-                <li key={c.texto} data-reveal style={{ "--d": `${180 + i * 80}ms` } as React.CSSProperties} className="grid grid-cols-[minmax(0,9.5rem)_1fr] items-baseline gap-5 py-5 sm:grid-cols-[11rem_1fr]">
-                  <span className="text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.03em] tabular-nums">{c.valor}</span>
-                  <span>
-                    <span className="block text-base leading-snug text-areia">{c.texto}</span>
-                    <span className="mt-1 block text-sm text-bege">{c.fuente}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p data-reveal className="mt-8 rounded-2xl bg-principal-oscuro p-5 text-base leading-relaxed text-areia">
-              Una casa vacía no es una casa abandonada, y renunciar a una herencia no significa que
-              nadie la quiera. Por eso estudiamos cada caso de uno en uno, con calma y con papeles.
+            <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="max-w-md text-lg leading-relaxed text-areia lg:col-span-5 lg:text-xl">
+              Una casa vacía no es una casa abandonada. Por eso estudiamos cada caso de uno en uno, con calma y con papeles.
             </p>
           </div>
+          <div data-reveal style={{ "--d": "160ms" } as React.CSSProperties} className="mt-14 lg:mt-24">
+            <div className="text-[clamp(3.2rem,14vw,11rem)] font-semibold leading-[0.85] tracking-[-0.05em] tabular-nums">
+              <Contador valor={3837328} />
+            </div>
+            <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
+              <p className="max-w-xl text-lg leading-relaxed text-areia lg:text-2xl">viviendas vacías en España. Casi un millón apenas gasta luz: nadie las enciende.</p>
+              <p className="text-sm text-bege">INE, Censo de Población y Viviendas 2021</p>
+            </div>
+          </div>
+          <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
+            {CIFRAS.map((c, i) => (
+              <li key={c.texto} data-reveal style={{ "--d": `${160 + i * 80}ms` } as React.CSSProperties} className="flex flex-col justify-between gap-8 rounded-[1.75rem] bg-principal-oscuro p-6 lg:min-h-[15rem] lg:p-7">
+                <span className="text-[clamp(2rem,3vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums">{c.valor}</span>
+                <span>
+                  <span className="block text-base leading-snug text-areia">{c.texto}</span>
+                  <span className="mt-2 block text-sm text-bege">{c.fuente}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -325,7 +322,7 @@ export default function InicioPage() {
               ))}
             </ol>
           </div>
-          <div className="relative min-h-0 overflow-hidden bg-bege lg:col-span-7">
+          <div className="relative min-h-0 overflow-hidden rounded-[2rem] bg-bege lg:col-span-7">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/inicio/despues.webp"
@@ -349,7 +346,7 @@ export default function InicioPage() {
               className="absolute inset-y-0 w-1 bg-areia"
               style={{ left: "calc(var(--w, 0) * 100%)", opacity: "calc(min(var(--w, 0), 1 - var(--w, 0)) * 20)" }}
             />
-            <div className="absolute bottom-0 left-0 bg-principal px-4 py-2 text-sm font-medium text-areia">
+            <div className="absolute bottom-4 left-4 rounded-full bg-principal px-4 py-2 text-sm font-medium text-areia">
               {paso === 0 ? "En desuso" : paso === 1 ? "En recuperación" : "Habitada de nuevo"}
             </div>
           </div>
@@ -406,11 +403,11 @@ export default function InicioPage() {
             </div>
           </div>
           <div className="grid gap-4 lg:col-span-7 lg:grid-cols-5">
-            <div className="relative aspect-[4/3] overflow-hidden lg:col-span-5" data-reveal>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] lg:col-span-5" data-reveal>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/inicio/hogar-baile.webp" alt="Una pareja baila en el salón de su casa" loading="lazy" className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[1.6s] hover:scale-[1.03]" />
             </div>
-            <div className="relative aspect-[16/9] overflow-hidden lg:col-span-3" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
+            <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] lg:col-span-3" data-reveal style={{ "--d": "120ms" } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/inicio/hogar-abrazo.webp" alt="Una pareja se abraza en la casa que están reformando" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "60% 35%" }} />
             </div>
@@ -421,33 +418,50 @@ export default function InicioPage() {
         </div>
       </section>
 
-      {/* Dónde estamos: mapa 3D */}
-      <section className="relative bg-areia" aria-labelledby="donde">
-        <div className="mx-auto grid max-w-[1400px] gap-8 px-6 pt-24 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:pt-36">
-          <h2 id="donde" data-reveal className="text-[clamp(2.1rem,4.6vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-principal lg:col-span-7">
-            Empezamos por el noroeste
-          </h2>
-          <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="text-lg leading-relaxed text-slate-900 lg:col-span-5">
-            León y Lugo son las primeras ciudades que recorremos, calle a calle, del centro hacia fuera.
-            Cada punto del mapa es trabajo hecho; el resto de España, trabajo por hacer.
-          </p>
-        </div>
-        <div className="relative mt-10 h-[70vh] min-h-[420px] w-full lg:mt-14 lg:h-[82vh]">
-          <Spain3D ciudades={ciudades} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 grid grid-cols-2 gap-2 px-4 pb-4 sm:flex sm:flex-wrap sm:gap-3 sm:px-6 sm:pb-6 lg:px-14 lg:pb-10">
-            {ciudades.map((c) => (
-              <div key={c.ine} className="rounded-2xl bg-white/95 px-3 py-2.5 text-slate-900 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.4)] sm:px-5 sm:py-3">
-                <div className="text-base font-semibold text-principal">{c.name}</div>
-                <div className="text-xs tabular-nums sm:text-sm">{c.residenciales.toLocaleString("es-ES")} analizadas · {c.con_indicios.toLocaleString("es-ES")} con indicios</div>
-              </div>
-            ))}
+      {/* Dónde estamos */}
+      <section className="bg-slate-50" aria-labelledby="donde">
+        <div className="mx-auto max-w-[1400px] px-6 py-24 lg:px-14 lg:py-36">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+            <h2 id="donde" data-reveal className="text-[clamp(2.1rem,4.6vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-principal lg:col-span-7">
+              Empezamos por el noroeste
+            </h2>
+            <p data-reveal style={{ "--d": "120ms" } as React.CSSProperties} className="text-lg leading-relaxed text-slate-900 lg:col-span-5">
+              León y Lugo son las primeras ciudades que recorremos, calle a calle, del centro hacia fuera.
+              Cada punto del mapa es trabajo hecho; el resto de España, trabajo por hacer.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-3 lg:mt-16 lg:grid-cols-12">
+            <div data-reveal className="relative h-[62vh] min-h-[380px] overflow-hidden rounded-[2rem] bg-areia lg:col-span-8 lg:h-[72vh]">
+              <Spain3D ciudades={ciudades} />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:grid-rows-[repeat(2,minmax(0,1fr))_auto]">
+              {ciudades.map((c, i) => (
+                <div key={c.ine} className="flex flex-col justify-between gap-6 rounded-[2rem] bg-principal p-7 text-areia motion-safe:animate-[aparecer_0.7s_cubic-bezier(0.2,0.7,0.2,1)_both]" style={{ animationDelay: `${i * 90}ms` }}>
+                  <div className="text-2xl font-semibold tracking-tight">{c.name}</div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <div className="text-3xl font-semibold tracking-tight tabular-nums">{c.residenciales.toLocaleString("es-ES")}</div>
+                      <div className="mt-1 text-sm text-bege">viviendas analizadas</div>
+                    </div>
+                    <div>
+                      <div className="text-3xl font-semibold tracking-tight tabular-nums">{c.con_indicios.toLocaleString("es-ES")}</div>
+                      <div className="mt-1 text-sm text-bege">con indicios de desuso</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <Link href="/" className="group flex items-center justify-between gap-4 rounded-[2rem] bg-areia px-7 py-6 text-lg font-medium text-principal transition hover:bg-bege/60 sm:col-span-2 lg:col-span-1">
+                Abrir el mapa de trabajo
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Propietarios */}
       <section className="mx-auto grid max-w-[1400px] gap-12 px-6 py-24 lg:grid-cols-12 lg:gap-16 lg:px-14 lg:py-36" aria-labelledby="propietarios">
-        <div className="relative aspect-[4/5] overflow-hidden lg:col-span-5" data-reveal>
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] lg:col-span-5" data-reveal>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/inicio/caso2-antes.webp" alt="Puerta cerrada de una casa antigua" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "38% 60%", transform: "scale(1.35)", transformOrigin: "38% 62%" }} />
         </div>
@@ -462,11 +476,11 @@ export default function InicioPage() {
             sin que te cueste un disgusto: arreglarla, venderla o alquilarla, con números claros y
             gastando lo justo.
           </p>
-          <ul className="mt-10 grid gap-6 sm:grid-cols-3">
+          <ul className="mt-10 grid gap-3 sm:grid-cols-3">
             {PROPIETARIO.map((p, i) => (
-              <li key={p.titulo} data-reveal style={{ "--d": `${160 + i * 80}ms` } as React.CSSProperties}>
-                <div className="text-lg font-semibold text-slate-900">{p.titulo}</div>
-                <p className="mt-2 text-base leading-relaxed text-slate-700">{p.texto}</p>
+              <li key={p.titulo} data-reveal style={{ "--d": `${160 + i * 80}ms` } as React.CSSProperties} className="rounded-[1.75rem] bg-bege/35 p-6">
+                <div className="text-lg font-semibold text-principal">{p.titulo}</div>
+                <p className="mt-3 text-base leading-relaxed text-slate-900">{p.texto}</p>
               </li>
             ))}
           </ul>

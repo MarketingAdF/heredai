@@ -1,15 +1,34 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Map as MLMap, StyleSpecification } from "maplibre-gl";
-import { BASE_STYLES, TERRAIN_DEM } from "@/lib/mapStyles";
-import { recolorStyle } from "@/lib/brandMap";
 
 export type Ciudad = { ine: string; name: string; center: [number, number] | null; residenciales: number; con_indicios: number };
 
-/**
- * España en 3D (relieve real del terreno, inclinada y girando despacio) con una marca en cada
- * ciudad donde Heredai ya trabaja. Las cifras de cada marca vienen de la base de datos.
- */
+// Península y Baleares, con el norte arriba: Asturias arriba, Cádiz abajo.
+const PENINSULA: [[number, number], [number, number]] = [[-9.6, 35.75], [4.5, 43.95]];
+
+// Estilo propio y mínimo: tierra, mar y fronteras en los colores de la marca. Sin carreteras ni
+// nombres, así pesa muy poco (solo las teselas de zoom bajo de OpenFreeMap).
+const ESTILO: StyleSpecification = {
+  version: 8,
+  sources: { osm: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: "© OpenStreetMap · OpenFreeMap" } },
+  layers: [
+    { id: "tierra", type: "background", paint: { "background-color": "#dcd8ca" } },
+    { id: "mar", type: "fill", source: "osm", "source-layer": "water", paint: { "fill-color": "#edebe4" } },
+    {
+      id: "provincias", type: "line", source: "osm", "source-layer": "boundary",
+      filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
+      paint: { "line-color": "#edebe4", "line-width": 0.8 },
+    },
+    {
+      id: "paises", type: "line", source: "osm", "source-layer": "boundary",
+      filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
+      paint: { "line-color": "#bab5a0", "line-width": 1.4 },
+    },
+  ],
+};
+
+/** Mapa de España plano y minimalista con una marca en cada ciudad donde Heredai ya trabaja. */
 export default function Spain3D({ ciudades }: { ciudades: Ciudad[] }) {
   const box = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -17,62 +36,36 @@ export default function Spain3D({ ciudades }: { ciudades: Ciudad[] }) {
 
   useEffect(() => {
     let vivo = true;
-    let giro = 0;
+    let obs: ResizeObserver | null = null;
     (async () => {
       const maplibregl = (await import("maplibre-gl")).default;
       if (!vivo || !box.current) return;
       const movil = box.current.clientWidth < 640;
       const map = new maplibregl.Map({
         container: box.current,
-        style: { version: 8, sources: {}, layers: [] },
-        center: movil ? [-4.6, 40.2] : [-4.6, 40.6],
-        zoom: movil ? 4.55 : 5.15,
-        pitch: 58,
-        bearing: -12,
-        maxPitch: 70,
+        style: ESTILO,
+        bounds: PENINSULA,
+        fitBoundsOptions: { padding: movil ? { top: 70, bottom: 110, left: 12, right: 12 } : { top: 60, bottom: 90, left: 40, right: 40 } },
         interactive: false,
         attributionControl: { compact: true },
+        fadeDuration: 0,
       });
       mapRef.current = map;
-      const estilo = BASE_STYLES.find((s) => s.id === "minimalista") ?? BASE_STYLES[0];
-      map.setStyle(estilo.style as string | StyleSpecification, {
-        diff: false,
-        transformStyle: (_prev, next) => recolorStyle(next as StyleSpecification, "claro"),
+      map.on("load", () => vivo && setListo(true));
+      obs = new ResizeObserver(() => {
+        map.resize();
+        map.fitBounds(PENINSULA, { padding: (box.current?.clientWidth ?? 800) < 640 ? { top: 70, bottom: 110, left: 12, right: 12 } : { top: 60, bottom: 90, left: 40, right: 40 }, animate: false });
       });
-      map.on("style.load", () => {
-        if (!vivo) return;
-        map.addSource("relieve", { type: "raster-dem", tiles: [TERRAIN_DEM], encoding: "terrarium", tileSize: 256, maxzoom: 12 });
-        map.addSource("sombras", { type: "raster-dem", tiles: [TERRAIN_DEM], encoding: "terrarium", tileSize: 256, maxzoom: 12 });
-        const primeraEtiqueta = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
-        map.addLayer(
-          { id: "sombreado", type: "hillshade", source: "sombras", paint: { "hillshade-shadow-color": "#4a261c", "hillshade-highlight-color": "#f6f3ea", "hillshade-accent-color": "#8a6a55", "hillshade-exaggeration": 0.55 } },
-          primeraEtiqueta,
-        );
-        map.setTerrain({ source: "relieve", exaggeration: 9 });
-        setListo(true);
-      });
-      const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reducir) {
-        // Giro lento y continuo: grado y medio por segundo.
-        let t0 = performance.now();
-        const paso = (t: number) => {
-          const dt = t - t0;
-          t0 = t;
-          map.setBearing(map.getBearing() + dt * 0.0015);
-          giro = requestAnimationFrame(paso);
-        };
-        map.once("idle", () => { if (vivo) giro = requestAnimationFrame(paso); });
-      }
+      obs.observe(box.current);
     })();
     return () => {
       vivo = false;
-      cancelAnimationFrame(giro);
+      obs?.disconnect();
       mapRef.current?.remove();
       mapRef.current = null;
     };
   }, []);
 
-  // Marcas de las ciudades (se recolocan solas al girar el mapa).
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !listo) return;
@@ -86,7 +79,7 @@ export default function Spain3D({ ciudades }: { ciudades: Ciudad[] }) {
         .map((c) => {
           const el = document.createElement("div");
           el.className = "marca-ciudad";
-          el.innerHTML = `<span class="marca-pulso"></span><span class="marca-punto"></span><span class="marca-texto"><b>${c.name}</b><span>${c.con_indicios.toLocaleString("es-ES")} viviendas con indicios</span></span>`;
+          el.innerHTML = `<span class="marca-pulso"></span><span class="marca-punto"></span><span class="marca-texto"><b>${c.name}</b><span>${c.con_indicios.toLocaleString("es-ES")} con indicios</span></span>`;
           return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(c.center as [number, number]).addTo(map);
         });
     })();
@@ -96,5 +89,5 @@ export default function Spain3D({ ciudades }: { ciudades: Ciudad[] }) {
     };
   }, [ciudades, listo]);
 
-  return <div ref={box} className="h-full w-full" aria-label="Mapa de España en relieve con las ciudades donde trabaja Heredai" role="img" />;
+  return <div ref={box} className="h-full w-full" aria-label="Mapa de España con las ciudades donde trabaja Heredai" role="img" />;
 }
