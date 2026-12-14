@@ -106,6 +106,7 @@ def list_cases(
     succession_pending: bool | None = None,
     has_contact: bool | None = None,
     contact_known: bool | None = None,
+    top: bool | None = None,
     include_terminal: bool = True,
     limit: int = 100,
     offset: int = 0,
@@ -133,6 +134,10 @@ def list_cases(
         stmt = stmt.where(Case.id.in_(select(ContactLead.case_id).where(ContactLead.validation_status.in_(("identidad_confirmada", "coincidencia_probable")))))
     if contact_known is not None:
         stmt = stmt.where(contact_known_clause() if contact_known else ~contact_known_clause())
+    if top:
+        from app.services.scoring import TOP_THRESHOLD
+
+        stmt = stmt.where(Case.commercial_score >= TOP_THRESHOLD)
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     if sort == "superficie":
         order = Parcel.built_area_m2.desc().nulls_last()
@@ -184,6 +189,10 @@ def get_case(case_id: uuid.UUID, db: Session = Depends(get_db), user: User = Dep
     d = case_summary(db, c)
     p = db.get(Parcel, c.parcel_id) if c.parcel_id else None
     d["parcel"] = cadastre_service.parcel_to_dict(db, p) if p else None
+    from app.services.case_service import commercial_breakdown
+
+    d["commercial_factors"] = commercial_breakdown(db, c)[1]
+    d["street"] = ((p.raw or {}).get("entorno") if p else None)
     d["parties"] = [
         {
             "id": str(cp.id), "role": cp.role, "evidence_level": cp.evidence_level, "source_note": cp.source_note,
@@ -692,12 +701,28 @@ def full_search_endpoint(case_id: uuid.UUID, db: Session = Depends(get_db), user
     )
 
 
+@router.post("/cases/oportunidades/recalcular")
+def recalc_opportunities(user: User = Depends(require("analyst"))):
+    """Encola el cálculo de calle, comercio y valor de todos los expedientes (índice comercial y estrellas)."""
+    from app.workers.celery_app import celery_app
+
+    celery_app.send_task("app.workers.tasks.refresh_opportunities", kwargs={"only_missing": False})
+    return {"encolado": True}
+
+
 @router.get("/cases/{case_id}/valoracion")
 def case_valuation(case_id: uuid.UUID, reforma_eur_m2: float | None = Query(None, ge=0, le=5000), db: Session = Depends(get_db), _: User = Depends(current_user)):
     """Metros cuadrados (Catastro) y estudio de precio de la zona (Ministerio de Vivienda). Orientativo."""
     from app.services.valuation import valuation
 
-    return valuation(db, _case(db, case_id), reforma_eur_m2)
+    c = _case(db, case_id)
+    out = valuation(db, c, reforma_eur_m2)
+    if db.dirty:  # la valoración se guarda en la parcela y mueve el índice comercial
+        from app.services.case_service import recompute_case_scores
+
+        recompute_case_scores(db, c)
+        db.commit()
+    return out
 
 
 # ---------------- Operaciones ----------------

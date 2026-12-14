@@ -65,6 +65,7 @@ export type Scores = {
   legal_complexity: number | null;
   commercial: number | null;
   research: number | null;
+  top?: boolean;
 };
 
 export type CaseSummary = {
@@ -108,7 +109,15 @@ export type LegalTask = { id: string; case_id: string; kind: string; title: stri
 
 export type Succession = { id: string; status: string; evidence_level: string; deceased_person_id: string | null; death_certificate_obtained: boolean; last_will_certificate_obtained: boolean; heirs_declaration: boolean; notary: string | null; notes: string | null };
 
+export type ScoreFactor = { code: string; points: number; description: string };
+export type StreetEnv = {
+  nivel: string | null; descripcion: string; calle: string | null; clase_osm: string | null; coincide_con_direccion: boolean;
+  comercios_100m: number; esquina: boolean; fuente: string; fecha: string;
+};
+
 export type CaseDetail = CaseSummary & {
+  commercial_factors?: ScoreFactor[];
+  street?: StreetEnv | null;
   parcel: Parcel | null;
   parties: Party[];
   ownerships: Ownership[];

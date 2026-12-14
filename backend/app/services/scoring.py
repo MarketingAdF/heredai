@@ -147,6 +147,19 @@ def legal_complexity_index(owner_status: str | None, succession_status: str | No
     return min(100.0, float(sum(x["points"] for x in f))), f
 
 
+TOP_THRESHOLD = 65  # a partir de aquí el expediente lleva estrella: «oportunidad top»
+TOP_CAP_MOTIVOS = ("ruina", "callejon")  # con estas dos situaciones el índice no pasa de 55 (nunca es top)
+
+CALLE_PUNTOS = {
+    "principal": (22, "Avenida o calle principal: mucho paso de gente y coches"),
+    "transitada": (15, "Calle de tránsito: paso frecuente"),
+    "peatonal_comercial": (20, "Calle peatonal con mucho comercio"),
+    "peatonal": (8, "Calle peatonal tranquila"),
+    "barrio": (4, "Calle de barrio: poco paso"),
+    "callejon": (-12, "Callejón, pasaje o vía de servicio: casi sin paso"),
+}
+
+
 def commercial_index(
     *,
     built_area_m2: float | None,
@@ -159,29 +172,79 @@ def commercial_index(
     has_contact: bool,
     owner_interested: bool,
     priority: int = 0,
+    street: dict | None = None,
+    ground_floor_commerce: bool = False,
+    condition: str | None = None,
+    market_value: float | None = None,
+    market_trend_pct: float | None = None,
 ) -> tuple[float, list[dict]]:
+    """Interés comercial (0-100): ubicación (paso de gente, comercio, esquina), tamaño, valor, estado y CRM.
+
+    `built_area_m2` son los metros de vivienda (o los construidos si no hay detalle). `street` es el entorno de
+    OpenStreetMap (services/street.py). Con ruina o callejón el índice se limita a 55: puede ser buen negocio,
+    pero no una oportunidad top.
+    """
     f: list[dict] = []
+    tope = None
+    # Ubicación
+    if street and street.get("nivel") in CALLE_PUNTOS:
+        pts, desc = CALLE_PUNTOS[street["nivel"]]
+        f.append({"code": "calle", "points": pts, "description": desc + (f" ({street['calle']})" if street.get("calle") else "")})
+        if street["nivel"] == "callejon":
+            tope = "callejon"
+    if street and street.get("comercios_100m") is not None:
+        n = int(street["comercios_100m"])
+        pts = 14 if n >= 25 else 9 if n >= 10 else 4 if n >= 4 else 0
+        if pts:
+            f.append({"code": "comercio", "points": pts, "description": f"{n} comercios y servicios a menos de 100 m"})
+    if street and street.get("esquina"):
+        f.append({"code": "esquina", "points": 5, "description": "Hace esquina: más fachada y visibilidad"})
+    if ground_floor_commerce:
+        f.append({"code": "bajo_comercial", "points": 6, "description": "El Catastro ya registra un local comercial"})
+    # Tamaño
     if built_area_m2:
-        pts = 15 if built_area_m2 >= 150 else 10 if built_area_m2 >= 80 else 5
-        f.append({"code": "superficie", "points": pts, "description": f"Superficie construida {built_area_m2:.0f} m²"})
+        pts = 14 if built_area_m2 >= 300 else 10 if built_area_m2 >= 150 else 6 if built_area_m2 >= 80 else 2
+        f.append({"code": "superficie", "points": pts, "description": f"Superficie de vivienda {built_area_m2:.0f} m²"})
     if plot_area_m2 and plot_area_m2 >= 300:
-        f.append({"code": "parcela", "points": 5, "description": f"Parcela de {plot_area_m2:.0f} m²"})
+        f.append({"code": "parcela", "points": 4, "description": f"Parcela de {plot_area_m2:.0f} m²"})
+    # Valor y mercado
+    if market_value:
+        pts = 12 if market_value >= 400_000 else 8 if market_value >= 200_000 else 4 if market_value >= 100_000 else 0
+        if pts:
+            f.append({"code": "valor", "points": pts, "description": f"Valor de mercado estimado {market_value:,.0f} €".replace(",", ".")})
+    if market_trend_pct is not None and market_trend_pct >= 5:
+        f.append({"code": "tendencia", "points": 4, "description": f"Precio de la zona al alza (+{market_trend_pct:.1f} % en un año)"})
+    # Estado
+    if condition == "functional":
+        f.append({"code": "estado", "points": 8, "description": "El Catastro la da por en buen estado"})
+    elif condition == "ruin":
+        f.append({"code": "estado", "points": -15, "description": "El Catastro la marca en ruina"})
+        tope = tope or "ruina"
     if abandonment_score and abandonment_score >= 35:
-        f.append({"code": "fuera_mercado", "points": 10, "description": "Indicios de inmueble sin uso (posible oportunidad)"})
+        f.append({"code": "fuera_mercado", "points": 8, "description": "Indicios de vivienda sin uso (fuera del mercado)"})
+    # Negocio y CRM
     if potential_value and estimated_price:
         cost = float(estimated_price) + float(rehab_cost or 0) + float(acquisition_costs or 0)
         if cost > 0:
             margin = (float(potential_value) - cost) / cost
-            pts = 30 if margin >= 0.4 else 20 if margin >= 0.2 else 10 if margin >= 0.05 else 0
+            pts = 20 if margin >= 0.4 else 14 if margin >= 0.2 else 7 if margin >= 0.05 else 0
             if pts:
                 f.append({"code": "margen", "points": pts, "description": f"Margen potencial estimado {margin * 100:.0f}%"})
     if has_contact:
-        f.append({"code": "contacto", "points": 15, "description": "Vía de contacto validada"})
+        f.append({"code": "contacto", "points": 8, "description": "Vía de contacto validada"})
     if owner_interested:
-        f.append({"code": "interes", "points": 25, "description": "Propiedad interesada en vender"})
+        f.append({"code": "interes", "points": 15, "description": "Propiedad interesada en vender"})
     if priority:
         f.append({"code": "prioridad", "points": max(-20, min(20, priority * 5)), "description": f"Prioridad manual {priority}"})
-    return max(0.0, min(100.0, float(sum(x["points"] for x in f)))), f
+    total = max(0.0, min(100.0, float(sum(x["points"] for x in f))))
+    if tope and total > 55:
+        f.append({"code": "tope", "points": 55 - total, "description": "Limitado a 55: " + ("callejón" if tope == "callejon" else "vivienda en ruina") + ", no puede ser oportunidad top"})
+        total = 55.0
+    return total, f
+
+
+def is_top(commercial_score: float | None) -> bool:
+    return commercial_score is not None and commercial_score >= TOP_THRESHOLD
 
 
 def research_progress(stage_key: str | None, has_catastro: bool, n_owner_records: int, has_contact: bool, open_tasks: int) -> float:

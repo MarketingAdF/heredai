@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Download, FilePlus2, Layers } from "lucide-react";
+import { Download, FilePlus2, Layers, Star } from "lucide-react";
+import TopStar from "@/components/case/TopStar";
 import { api } from "@/lib/api";
 import { can, useApi, useUser } from "@/lib/hooks";
 import type { CaseSummary, Stage } from "@/lib/types";
@@ -16,6 +17,8 @@ export default function CasesPage() {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("actualizados");
   const [contact, setContact] = useState<"" | "true" | "false">("");
+  const [onlyTop, setOnlyTop] = useState(false);
+  const [recalc, setRecalc] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const stages = useApi<Stage[]>("/pipeline-stages");
   const all = useApi<{ total: number; items: CaseSummary[] }>("/cases?limit=500&sort=actualizados");
@@ -24,8 +27,9 @@ export default function CasesPage() {
     if (stage) p.set("stage", stage);
     if (q.trim()) p.set("q", q.trim());
     if (contact) p.set("contact_known", contact);
+    if (onlyTop) p.set("top", "true");
     return p.toString();
-  }, [stage, q, sort, contact]);
+  }, [stage, q, sort, contact, onlyTop]);
   const { data, error, loading } = useApi<{ total: number; items: CaseSummary[] }>(`/cases?${qs}`);
 
   const counts = useMemo(() => {
@@ -33,6 +37,16 @@ export default function CasesPage() {
     all.data?.items.forEach((c) => { if (c.stage) m[c.stage.key] = (m[c.stage.key] ?? 0) + 1; });
     return m;
   }, [all.data]);
+
+  async function recalcular() {
+    setRecalc("Calculando…");
+    try {
+      await api("/cases/oportunidades/recalcular", { method: "POST" });
+      setRecalc("En marcha: calle, comercio y valor de cada expediente. Tarda unos minutos; recarga la página después.");
+    } catch (e) {
+      setRecalc(e instanceof Error ? e.message : "No se pudo lanzar el cálculo.");
+    }
+  }
 
   function exportCsv() {
     if (!data) return;
@@ -52,6 +66,7 @@ export default function CasesPage() {
         subtitle="Gestión de inmuebles investigados, estados comerciales y seguimiento."
         actions={
           <>
+            {can(user, "analyst") && <button className="btn-outline" onClick={recalcular} title="Analiza la calle, el comercio y el valor de todos los expedientes y recalcula las estrellas"><Star className="h-4 w-4" /> Recalcular oportunidades</button>}
             <button className="btn-outline" onClick={exportCsv} disabled={!data?.items.length}><Download className="h-4 w-4" /> CSV</button>
             {can(user, "agent") && <button className="btn-brand" onClick={() => setOpen(true)}><FilePlus2 className="h-4 w-4" /> Nueva ficha</button>}
           </>
@@ -75,6 +90,10 @@ export default function CasesPage() {
             <option value="true">Contacto conocido</option>
             <option value="false">Sin contacto</option>
           </select>
+          <button type="button" onClick={() => { setOnlyTop((v) => !v); if (!onlyTop) setSort("interes"); }} aria-pressed={onlyTop}
+            className={`chip flex items-center gap-1 whitespace-nowrap px-3 py-1.5 text-xs ${onlyTop ? "bg-principal text-[#f3d27a]" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
+            <Star className={`h-3.5 w-3.5 ${onlyTop ? "fill-current" : ""}`} /> Solo oportunidades top
+          </button>
           <select className="input min-w-0 flex-1 sm:w-56 sm:flex-none" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar">
             <option value="actualizados">Actualizados recientemente</option>
             <option value="recientes">Más recientes</option>
@@ -85,11 +104,12 @@ export default function CasesPage() {
             <option value="prioridad">Prioridad</option>
           </select>
         </div>
+        {recalc && <p className="border-b border-slate-100 bg-amber-50 px-4 py-2 text-xs text-amber-900">{recalc}</p>}
         <ErrorBox error={error} />
         {loading && !data ? (
           <div className="flex justify-center py-10"><Spinner className="h-6 w-6" /></div>
         ) : data && data.items.length === 0 ? (
-          <Empty icon={<Layers className="h-5 w-5" />} title="No hay expedientes">Crea una ficha desde el mapa seleccionando una parcela o con una referencia catastral.</Empty>
+          <Empty icon={<Layers className="h-5 w-5" />} title={onlyTop ? "Ninguna oportunidad top todavía" : "No hay expedientes"}>Crea una ficha desde el mapa seleccionando una parcela o con una referencia catastral.</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -111,6 +131,7 @@ export default function CasesPage() {
                   <tr key={c.id} className="table-row cursor-pointer" onClick={() => router.push(`/expedientes/${c.id}`)}>
                     <td className="px-4 py-2.5">
                       <Link href={`/expedientes/${c.id}`} className="font-medium hover:text-brand-700">{c.title}</Link>
+                      {c.scores.top && <TopStar className="ml-2 align-middle" />}
                       <div className="font-mono text-[11px] text-slate-400">{c.code} · {c.cadastral_ref ?? "—"} · {c.municipality ?? "—"}</div>
                     </td>
                     <td className="px-3 py-2.5"><StageBadge stage={c.stage} /></td>

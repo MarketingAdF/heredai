@@ -345,3 +345,13 @@ def web_research(db, ctx, cfg):
     if not cfg.get("case_id") or not cfg.get("person_id") or not cfg.get("legal_basis"):
         return {"skipped": "La búsqueda web solo se lanza bajo petición con expediente, persona y base legal"}
     return run_contact_research(db, uuid.UUID(cfg["case_id"]), uuid.UUID(cfg["person_id"]), cfg["legal_basis"], ctx, cfg.get("actor"))
+
+
+@celery_app.task(name="app.workers.tasks.refresh_opportunities")
+def refresh_opportunities(only_missing: bool = True):
+    """Calle, comercio y valor de cada expediente; recalcula el índice comercial y las estrellas."""
+    from app.services.case_service import refresh_opportunities as run
+
+    with SessionLocal() as db:
+        return run(db, QueryContext(actor="sistema", purpose="indice_comercial"), only_missing=only_missing)
+

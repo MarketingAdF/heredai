@@ -7,6 +7,34 @@ import { OVERLAY_FONT, TERRAIN_DEM } from "./mapStyles";
  */
 
 export const PREFIX = "ii-";
+export const STAR_IMAGE = "ii-star";
+
+/** Estrella de «oportunidad top» dibujada en un lienzo: setStyle borra las imágenes, así que se añade
+ *  cada vez que MapLibre la pide (evento styleimagemissing). */
+export function addStarImage(map: MLMap) {
+  if (map.hasImage(STAR_IMAGE)) return;
+  const size = 64;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d");
+  if (!g) return;
+  const star = (r1: number, r2: number) => {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? r2 : r1;
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      g.lineTo(size / 2 + r * Math.cos(a), size / 2 + 2 + r * Math.sin(a));
+    }
+    g.closePath();
+  };
+  star(30, 13);
+  g.fillStyle = "#4a261c";
+  g.fill();
+  star(23, 10);
+  g.fillStyle = "#e0b04a";
+  g.fill();
+  map.addImage(STAR_IMAGE, { width: size, height: size, data: new Uint8Array(g.getImageData(0, 0, size, size).data.buffer) }, { pixelRatio: 2 });
+}
 
 export type OverlayKey =
   | "municipalities"
@@ -19,10 +47,11 @@ export type OverlayKey =
   | "succession"
   | "contacted"
   | "opportunity"
+  | "top"
   | "buildings3d";
 
 export const OVERLAYS: { key: OverlayKey; label: string; hint: string; group: "territorio" | "catastro" | "crm" | "vista" }[] = [
-  { key: "municipalities", label: "Cobertura municipal", hint: "Estado de cobertura de datos por municipio", group: "territorio" },
+  { key: "municipalities", label: "Cobertura municipal", hint: "Municipios activos; el resto aparece al acercarte (zoom 9)", group: "territorio" },
   { key: "cells", label: "Sectores de rastreo", hint: "Anillos y sectores (desde zoom 10)", group: "territorio" },
   { key: "parcels", label: "Parcelas analizadas", hint: "Parcelas consultadas en Catastro (desde zoom 12)", group: "catastro" },
   { key: "candidates", label: "Viviendas candidatas", hint: "Parcelas residenciales pendientes de revisión o con indicios", group: "catastro" },
@@ -32,6 +61,7 @@ export const OVERLAYS: { key: OverlayKey; label: string; hint: string; group: "t
   { key: "succession", label: "Posibles sucesiones", hint: "Situación hereditaria documentada o en estudio", group: "crm" },
   { key: "contacted", label: "Contactos iniciados", hint: "Expedientes en fase de contacto", group: "crm" },
   { key: "opportunity", label: "Oportunidades comerciales", hint: "Interés comercial alto o negociación abierta", group: "crm" },
+  { key: "top", label: "★ Oportunidades top", hint: "Mejor ubicación, tamaño y valor (índice comercial 65 o más)", group: "crm" },
   { key: "buildings3d", label: "Edificios 3D", hint: "Volúmenes de OpenStreetMap (inclina el mapa)", group: "vista" },
 ];
 
@@ -46,6 +76,7 @@ export const DEFAULT_VISIBILITY: Record<OverlayKey, boolean> = {
   succession: false,
   contacted: false,
   opportunity: false,
+  top: true,
   buildings3d: false,
 };
 
@@ -129,7 +160,7 @@ function origin() {
 export function overlaySources(state: OverlayState): Record<string, SourceSpecification> {
   const o = origin();
   return {
-    [`${PREFIX}municipalities`]: { type: "vector", tiles: [`${o}/api/tiles/municipalities/{z}/{x}/{y}.pbf`], minzoom: 0, maxzoom: 14, attribution: "Límites municipales © IGN (CC BY 4.0)" },
+    [`${PREFIX}municipalities`]: { type: "vector", tiles: [`${o}/api/tiles/municipalities/{z}/{x}/{y}.pbf`], minzoom: 0, maxzoom: 12, attribution: "Límites municipales © IGN (CC BY 4.0)" },
     [`${PREFIX}cells`]: { type: "vector", tiles: [`${o}/api/tiles/cells/{z}/{x}/{y}.pbf`], minzoom: 10, maxzoom: 16 },
     [`${PREFIX}parcels`]: { type: "vector", tiles: [`${o}/api/tiles/parcels/{z}/{x}/{y}.pbf`], minzoom: 12, maxzoom: 18, attribution: "Parcelas © Dirección General del Catastro" },
     [`${PREFIX}cases`]: { type: "geojson", data: state.casesData, cluster: true, clusterRadius: 48, clusterMaxZoom: 15 },
@@ -145,7 +176,7 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
   const halo = state.dark ? "#0f172a" : "#ffffff";
   const text = state.dark ? "#e2e8f0" : "#0f172a";
   const caseFilter = (flag: string): FilterSpecification => ["all", ["!", ["has", "point_count"]], ["==", ["get", flag], true]];
-  const anyCrm = v.cases || v.verified_owner || v.succession || v.contacted || v.opportunity;
+  const anyCrm = v.cases || v.verified_owner || v.succession || v.contacted || v.opportunity || v.top;
 
   const layers: LayerSpecification[] = [
     // Territorio
@@ -274,6 +305,10 @@ export function overlayLayers(state: OverlayState): LayerSpecification[] {
       }),
     ),
     {
+      id: `${PREFIX}top-star`, type: "symbol", source: `${PREFIX}cases`, filter: caseFilter("top"),
+      layout: { ...vis(v.top), "icon-image": STAR_IMAGE, "icon-size": ["interpolate", ["linear"], ["zoom"], 8, 0.55, 16, 0.85], "icon-allow-overlap": true, "icon-offset": [0, -22], "symbol-sort-key": 0 },
+    },
+    {
       id: `${PREFIX}cases-label`, type: "symbol", source: `${PREFIX}cases`, filter: ["!", ["has", "point_count"]], minzoom: 14,
       layout: { ...vis(v.cases), "text-field": ["get", "code"], "text-font": OVERLAY_FONT, "text-size": 11, "text-offset": [0, 1.4], "text-anchor": "top" },
       paint: { "text-color": text, "text-halo-color": halo, "text-halo-width": 1.4 },
@@ -302,5 +337,5 @@ export function syncOverlays(map: MLMap, state: OverlayState) {
   }
 }
 
-export const INTERACTIVE_LAYERS = [`${PREFIX}cases-point`, `${PREFIX}cases-cluster`, `${PREFIX}parcels-fill`, `${PREFIX}parcels-point`];
+export const INTERACTIVE_LAYERS = [`${PREFIX}top-star`, `${PREFIX}cases-point`, `${PREFIX}cases-cluster`, `${PREFIX}parcels-fill`, `${PREFIX}parcels-point`];
 export { EMPTY_FC };

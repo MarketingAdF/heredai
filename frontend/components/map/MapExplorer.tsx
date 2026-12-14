@@ -8,7 +8,7 @@ import { api, ApiError, getToken } from "@/lib/api";
 import { BASE_STYLES, SPAIN_VIEW } from "@/lib/mapStyles";
 import { recolorStyle } from "@/lib/brandMap";
 import {
-  COVERAGE_COLORS, COVERAGE_LABELS, DEFAULT_VISIBILITY, EMPTY_FC, INTERACTIVE_LAYERS, PREFIX, mergeStyle, syncOverlays,
+  COVERAGE_COLORS, COVERAGE_LABELS, DEFAULT_VISIBILITY, EMPTY_FC, INTERACTIVE_LAYERS, PREFIX, STAR_IMAGE, addStarImage, mergeStyle, syncOverlays,
   type OverlayKey, type OverlayState,
 } from "@/lib/overlays";
 import type { CaseSummary, LookupResult, Municipality, Parcel } from "@/lib/types";
@@ -292,6 +292,9 @@ export default function MapExplorer() {
         }
         if (/style/i.test(msg)) setStyleError(msg.replace(/https?:\/\/\S+/g, "").slice(0, 160));
       });
+      map.on("styleimagemissing", (e) => {
+        if ((e as { id?: string }).id === STAR_IMAGE) addStarImage(map);
+      });
       map.on("style.load", () => {
         if (!disposed) {
           setReady(true);
@@ -317,7 +320,7 @@ export default function MapExplorer() {
           map.easeTo({ center: (cluster.geometry as GeoJSON.Point).coordinates as [number, number], zoom: z + 0.5 });
           return;
         }
-        const casePt = feats.find((f) => f.layer.id === `${PREFIX}cases-point`);
+        const casePt = feats.find((f) => f.layer.id === `${PREFIX}cases-point` || f.layer.id === `${PREFIX}top-star`);
         if (casePt) {
           setLookup(null);
           setMun(null);

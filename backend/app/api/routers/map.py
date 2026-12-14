@@ -10,17 +10,21 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user
 from app.core.db import get_db
 from app.models import User
+from app.services.scoring import is_top
 
 router = APIRouter(prefix="/api", tags=["mapa"])
 
 LAYERS = {
+    # Vista de España (z < 9): solo los municipios activos, con su contorno simplificado. Los 8.132
+    # municipios solo se cargan con zoom de comarca (z >= 9), cuando ya caben pocos en pantalla.
     "municipalities": """
-        WITH b AS (SELECT ST_TileEnvelope(:z,:x,:y) AS g, ST_Transform(ST_TileEnvelope(:z,:x,:y),4326) AS g4)
+        WITH b AS (SELECT ST_TileEnvelope(:z,:x,:y) AS g, ST_Transform(ST_TileEnvelope(:z,:x,:y),4326) AS g4),
+             n AS (SELECT municipality_id, count(*) AS cases FROM cases WHERE deleted_at IS NULL GROUP BY municipality_id)
         SELECT ST_AsMVT(t, 'municipalities', 4096, 'geom') FROM (
-          SELECT ST_AsMVTGeom(ST_Transform(CASE WHEN :z < 9 THEN m.geom_simplified ELSE m.geom END, 3857), b.g, 4096, 64, true) AS geom,
-                 m.ine_code, m.name, m.province_name, m.coverage_status, m.research_active,
-                 (SELECT count(*) FROM cases c WHERE c.municipality_id = m.id AND c.deleted_at IS NULL) AS cases
-          FROM municipalities m, b WHERE m.geom && b.g4 AND (:z >= 5 OR m.research_active)
+          SELECT ST_AsMVTGeom(ST_Transform(CASE WHEN :z < 11 THEN COALESCE(m.geom_simplified, m.geom) ELSE m.geom END, 3857), b.g, 4096, 64, true) AS geom,
+                 m.ine_code, m.name, m.province_name, m.coverage_status, m.research_active, COALESCE(n.cases, 0) AS cases
+          FROM municipalities m CROSS JOIN b LEFT JOIN n ON n.municipality_id = m.id
+          WHERE m.geom && b.g4 AND (:z >= 9 OR m.research_active)
         ) t""",
     "cells": """
         WITH b AS (SELECT ST_TileEnvelope(:z,:x,:y) AS g, ST_Transform(ST_TileEnvelope(:z,:x,:y),4326) AS g4)
@@ -49,7 +53,8 @@ def tile(layer: str, z: int, x: int, y: int, db: Session = Depends(get_db), _: U
     if sql is None or not (0 <= z <= 22):
         raise HTTPException(404)
     data = db.execute(text(sql), {"z": z, "x": x, "y": y}).scalar()
-    return Response(content=bytes(data or b""), media_type="application/vnd.mapbox-vector-tile", headers={"Cache-Control": "private, max-age=30"})
+    age = 300 if layer == "municipalities" else 30
+    return Response(content=bytes(data or b""), media_type="application/vnd.mapbox-vector-tile", headers={"Cache-Control": f"private, max-age={age}"})
 
 
 @router.get("/map/cases.geojson")
@@ -81,6 +86,7 @@ def cases_geojson(db: Session = Depends(get_db), _: User = Depends(current_user)
                     "succession": r[6] in ("titular_fallecido_acreditado", "posible_sucesion", "herencia_en_tramitacion", "indicios_fallecimiento_pendientes") or r[7] in ("comunidad_hereditaria", "en_tramitacion", "yacente"),
                     "contacted": r[3] in contacted,
                     "contact_known": bool(r[16]),
+                    "top": is_top(r[10]),
                     "opportunity": r[10] >= 50 or r[3] in ("interesado_vender", "visita_pendiente", "oferta_realizada", "negociacion"),
                 },
             }

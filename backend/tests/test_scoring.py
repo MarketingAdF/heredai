@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from app.services.scoring import abandonment_index, commercial_index, legal_complexity_index
+from app.services.scoring import abandonment_index, commercial_index, is_top, legal_complexity_index
 
 
 def test_no_data_is_pending_review_not_zero_risk():
@@ -65,7 +65,17 @@ def test_commercial_margin_and_interest():
     )
     codes = {x["code"] for x in f}
     assert {"superficie", "fuera_mercado", "margen", "contacto", "interes"} <= codes
-    assert v == 95.0
+    assert v == 61.0  # 10 superficie + 8 sin uso + 20 margen + 8 contacto + 15 interés
+
+
+def test_commercial_street_and_top():
+    base = dict(built_area_m2=320, plot_area_m2=None, abandonment_score=40, estimated_price=None, potential_value=None,
+                rehab_cost=None, acquisition_costs=None, has_contact=False, owner_interested=False,
+                market_value=450_000, market_trend_pct=8, condition="functional", ground_floor_commerce=True)
+    v, f = commercial_index(**base, street={"nivel": "principal", "calle": "Gran Vía", "comercios_100m": 30, "esquina": True})
+    assert v == 93.0 and is_top(v)
+    v2, f2 = commercial_index(**base, priority=4, street={"nivel": "callejon", "calle": "Callejón", "comercios_100m": 30, "esquina": False})
+    assert v2 == 55.0 and not is_top(v2) and any(x["code"] == "tope" for x in f2)
 
 
 def test_commercial_without_data_is_zero():

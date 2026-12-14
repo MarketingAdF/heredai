@@ -9,6 +9,7 @@ import { can, useApi, useUser } from "@/lib/hooks";
 import type { CaseDetail, Stage } from "@/lib/types";
 import { ErrorBox, LevelBadge, Spinner, StageBadge } from "@/components/ui";
 import SummaryTab from "@/components/case/SummaryTab";
+import TopStar from "@/components/case/TopStar";
 import OwnershipTab from "@/components/case/OwnershipTab";
 import ContactTab from "@/components/case/ContactTab";
 import FilesTab from "@/components/case/FilesTab";
@@ -71,6 +72,7 @@ export default function CaseDetailPage() {
         <div className="min-w-0">
           <div className="font-mono text-xs text-slate-400">{c.code} · RC {c.cadastral_ref ?? "—"}</div>
           <h1 className="text-2xl font-semibold tracking-tight">{c.title}</h1>
+          {c.scores.top && <TopStar label className="mt-1" />}
           <div className="mt-1 text-sm text-slate-500">{[c.address, c.municipality, c.province].filter(Boolean).join(" · ")}</div>
           <div className="mt-2 flex flex-wrap gap-1.5"><StageBadge stage={c.stage} /><LevelBadge level={c.scores.abandonment_level} /></div>
         </div>

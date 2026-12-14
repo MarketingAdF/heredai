@@ -8,6 +8,7 @@ import type { CaseDetail } from "@/lib/types";
 import { CONDITION_LABELS, fmtDate, fmtInt, fmtM2, OWNER_STATUS_LABELS, SUCCESSION_LABELS, useLabel } from "@/lib/format";
 import { ErrorBox, EvidenceBadge, Field, KV, Notice, ScoreBar, Spinner } from "@/components/ui";
 import ValuationPanel from "./ValuationPanel";
+import TopStar from "./TopStar";
 
 const PRICE_FIELDS: [string, string][] = [
   ["estimated_price", "Precio estimado"],
@@ -89,6 +90,23 @@ export default function SummaryTab({ c, reload }: { c: CaseDetail; reload: () =>
                   <EvidenceBadge level={f.evidence_level} />
                 </div>
               ))}
+            </div>
+          )}
+          {(c.commercial_factors?.length ?? 0) > 0 && (
+            <div className="mt-4 space-y-1.5">
+              <div className="label flex items-center gap-2">Factores del interés comercial {c.scores.top && <TopStar label />}</div>
+              {c.street?.nivel && (
+                <p className="text-xs text-slate-600">
+                  Calle: {c.street.descripcion}{c.street.calle ? ` (${c.street.calle})` : ""} · {c.street.comercios_100m} comercios y servicios a menos de 100 m{c.street.esquina ? " · hace esquina" : ""}.
+                  <span className="text-slate-400"> Datos {c.street.fuente}, {c.street.fecha}.</span>
+                </p>
+              )}
+              {c.commercial_factors!.map((f, i) => (
+                <div key={i} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-1.5 text-xs">
+                  <span><b className={f.points < 0 ? "text-red-700" : ""}>{f.points > 0 ? "+" : ""}{Math.round(f.points)}</b> · {f.description}</span>
+                </div>
+              ))}
+              {!c.scores.top && <p className="text-[11px] text-slate-500">La estrella de oportunidad top se da con 65 puntos o más. Una vivienda en ruina o en un callejón no puede pasar de 55.</p>}
             </div>
           )}
           <p className="mt-3 text-[11px] text-slate-500">Los índices son orientativos y no constituyen una decisión jurídica. El desuso de una vivienda solo se considera acreditado tras verificación.</p>

@@ -168,4 +168,11 @@ def valuation(db: Session, c: Case, reforma_eur_m2: float | None = None) -> dict
     sup = surfaces(db, p)
     if reforma_eur_m2 is None and c.rehab_cost and sup.get("vivienda_m2"):
         reforma_eur_m2 = round(float(c.rehab_cost) / sup["vivienda_m2"])
-    return {"superficie": sup, "mercado": market(db, c, sup, reforma_eur_m2)}
+    mer = market(db, c, sup, reforma_eur_m2)
+    if p is not None and mer.get("disponible"):
+        cal, v = mer.get("calculo") or {}, mer.get("venta") or {}
+        resumen = {"valor_mercado": cal.get("valor_mercado"), "eur_m2": v.get("eur_m2"), "variacion_anual_pct": v.get("variacion_anual_pct"),
+                   "periodo": v.get("periodo"), "fecha": date.today().isoformat()}
+        if (p.raw or {}).get("valoracion") != resumen:
+            p.raw = {**(p.raw or {}), "valoracion": resumen}  # lo usa el índice comercial
+    return {"superficie": sup, "mercado": mer}

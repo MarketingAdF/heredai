@@ -1,4 +1,5 @@
 from celery import Celery
+from celery.schedules import crontab
 
 from app.core.config import get_settings
 
@@ -12,5 +13,9 @@ celery_app.conf.update(
     task_default_queue="default",
     task_routes={"app.workers.tasks.daily_crawl": {"queue": "crawl"}, "app.workers.tasks.atom_import": {"queue": "crawl"}},
     # El despachador revisa cada minuto qué automatizaciones (tabla `automations`) tocan.
-    beat_schedule={"dispatcher": {"task": "app.workers.tasks.dispatcher", "schedule": 60.0}},
+    beat_schedule={
+        "dispatcher": {"task": "app.workers.tasks.dispatcher", "schedule": 60.0},
+        # Cada noche: calle, comercio y valor de los expedientes nuevos o con datos de más de 90 días.
+        "oportunidades": {"task": "app.workers.tasks.refresh_opportunities", "schedule": crontab(hour=4, minute=30)},
+    },
 )

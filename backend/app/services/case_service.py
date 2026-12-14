@@ -22,16 +22,15 @@ def contact_known_clause():
     )
 
 
-def recompute_case_scores(db: Session, c: Case) -> None:
-    p = db.get(Parcel, c.parcel_id) if c.parcel_id else None
-    if p:
-        c.abandonment_score, c.abandonment_level, c.abandonment_confidence = p.abandonment_score, p.abandonment_level, p.abandonment_confidence
-    n_owners = db.scalar(select(func.count()).select_from(CaseParty).where(CaseParty.case_id == c.id, CaseParty.role.in_(("titular", "cotitular")))) or 0
-    c.legal_complexity_score, _ = scoring.legal_complexity_index(c.owner_status, c.succession_status, n_owners, bool(c.registry_status and "discrep" in c.registry_status.lower()))
-    has_contact = bool(db.scalar(select(func.count()).select_from(ContactLead).where(ContactLead.case_id == c.id, ContactLead.validation_status == "identidad_confirmada")))
-    stage = db.get(PipelineStage, c.stage_id)
-    c.commercial_score, _ = scoring.commercial_index(
-        built_area_m2=p.built_area_m2 if p else None,
+def commercial_inputs(db: Session, c: Case, p: Parcel | None, has_contact: bool, stage: PipelineStage | None) -> dict:
+    """Datos para el índice comercial: Catastro, entorno de OSM y valoración guardados en la parcela, y CRM."""
+    from app.services.valuation import surfaces
+
+    raw = (p.raw or {}) if p else {}
+    sup = surfaces(db, p) if p else {}
+    val = raw.get("valoracion") or {}
+    return dict(
+        built_area_m2=sup.get("vivienda_m2") or (p.built_area_m2 if p else None),
         plot_area_m2=p.area_m2 if p else None,
         abandonment_score=c.abandonment_score,
         estimated_price=c.asking_price or c.estimated_price,
@@ -41,7 +40,30 @@ def recompute_case_scores(db: Session, c: Case) -> None:
         has_contact=has_contact,
         owner_interested=bool(stage and stage.key in ("interesado_vender", "visita_pendiente", "oferta_realizada", "negociacion")),
         priority=c.priority,
+        street=raw.get("entorno"),
+        ground_floor_commerce=any(o["uso"].lower().startswith("comerc") for o in sup.get("otros_usos") or []),
+        condition=p.worst_condition if p else None,
+        market_value=val.get("valor_mercado"),
+        market_trend_pct=val.get("variacion_anual_pct"),
     )
+
+
+def commercial_breakdown(db: Session, c: Case) -> tuple[float, list[dict]]:
+    """Índice comercial con sus factores explicados (para la ficha)."""
+    p = db.get(Parcel, c.parcel_id) if c.parcel_id else None
+    has_contact = bool(db.scalar(select(func.count()).select_from(ContactLead).where(ContactLead.case_id == c.id, ContactLead.validation_status == "identidad_confirmada")))
+    return scoring.commercial_index(**commercial_inputs(db, c, p, has_contact, db.get(PipelineStage, c.stage_id)))
+
+
+def recompute_case_scores(db: Session, c: Case) -> None:
+    p = db.get(Parcel, c.parcel_id) if c.parcel_id else None
+    if p:
+        c.abandonment_score, c.abandonment_level, c.abandonment_confidence = p.abandonment_score, p.abandonment_level, p.abandonment_confidence
+    n_owners = db.scalar(select(func.count()).select_from(CaseParty).where(CaseParty.case_id == c.id, CaseParty.role.in_(("titular", "cotitular")))) or 0
+    c.legal_complexity_score, _ = scoring.legal_complexity_index(c.owner_status, c.succession_status, n_owners, bool(c.registry_status and "discrep" in c.registry_status.lower()))
+    has_contact = bool(db.scalar(select(func.count()).select_from(ContactLead).where(ContactLead.case_id == c.id, ContactLead.validation_status == "identidad_confirmada")))
+    stage = db.get(PipelineStage, c.stage_id)
+    c.commercial_score, _ = scoring.commercial_index(**commercial_inputs(db, c, p, has_contact, stage))
     open_tasks = db.scalar(select(func.count()).select_from(LegalTask).where(LegalTask.case_id == c.id, LegalTask.status.in_(("pendiente", "en_curso", "esperando_respuesta")))) or 0
     has_cat = bool(p and (p.n_buildings or p.built_area_m2 or p.geom is not None))
     c.research_score = scoring.research_progress(stage.key if stage else None, has_cat, n_owners, has_contact, open_tasks)
@@ -80,6 +102,7 @@ def case_summary(db: Session, c: Case) -> dict:
             "legal_complexity": c.legal_complexity_score,
             "commercial": c.commercial_score,
             "research": c.research_score,
+            "top": scoring.is_top(c.commercial_score),
         },
         "prices": {k: (float(getattr(c, k)) if getattr(c, k) is not None else None) for k in ("estimated_price", "asking_price", "offer_price", "negotiated_price", "rehab_cost", "potential_value", "acquisition_costs")},
         "contact": {
@@ -192,6 +215,22 @@ def full_search(db: Session, case_id: uuid.UUID, ctx: QueryContext, actor_label:
             db.rollback()
             pasos.append({"clave": "catastro", "titulo": "Catastro (datos públicos)", "estado": "error", "detalle": f"El Catastro no responde ahora ({e}). Vuelve a intentarlo más tarde."})
 
+    # 1 bis. Entorno: tipo de calle y comercios cercanos (OpenStreetMap)
+    if p is not None and p.centroid is not None:
+        from app.services.street import refresh_parcel_environment
+
+        try:
+            env = refresh_parcel_environment(db, p, ctx) or {}
+            partes = [env.get("descripcion") or ""]
+            if env.get("calle"):
+                partes[0] += f" ({env['calle']})"
+            partes.append(f"{env.get('comercios_100m', 0)} comercios y servicios a menos de 100 m")
+            if env.get("esquina"):
+                partes.append("hace esquina")
+            pasos.append({"clave": "entorno", "titulo": "Calle y comercio de la zona (OpenStreetMap)", "estado": "ok" if env.get("nivel") else "sin_resultado", "detalle": "; ".join(partes) + "."})
+        except Exception as e:  # nunca tumba la búsqueda
+            pasos.append({"clave": "entorno", "titulo": "Calle y comercio de la zona (OpenStreetMap)", "estado": "error", "detalle": f"OpenStreetMap no responde ahora ({str(e)[:160]}). Vuelve a intentarlo más tarde."})
+
     # 1 bis. Metros cuadrados (Catastro) y estudio de mercado (Ministerio de Vivienda)
     from app.services.valuation import valuation
 
@@ -286,6 +325,52 @@ def full_search(db: Session, case_id: uuid.UUID, ctx: QueryContext, actor_label:
     })
 
     recompute_case_scores(db, case)
+    _, fac = commercial_breakdown(db, case)
+    top = scoring.is_top(case.commercial_score)
+    pasos.append({
+        "clave": "oportunidad", "titulo": "★ Oportunidad top" if top else "Interés comercial",
+        "estado": "ok",
+        "detalle": f"Índice comercial {case.commercial_score:.0f}/100" + (" — oportunidad top: ubicación, tamaño y valor por encima de lo normal." if top else f" (la estrella se da desde {scoring.TOP_THRESHOLD}).")
+        + " Lo que más suma: " + "; ".join(x["description"] for x in sorted(fac, key=lambda x: -x["points"])[:3] if x["points"] > 0) + ".",
+    })
     audit.record(db, action="busqueda_completa", entity_type="case", entity_id=case.id, case_id=case.id, actor_label=actor_label or "usuario", summary="Búsqueda completa de titular y contacto: " + ", ".join(f"{x['clave']}={x['estado']}" for x in pasos))
     db.commit()
     return {"pasos": pasos, "valoracion": valoracion}
+
+
+def refresh_opportunities(db: Session, ctx: QueryContext, only_missing: bool = True, limit: int = 500) -> dict:
+    """Calcula calle y comercio (OSM) y valor (Ministerio) de los expedientes y recalcula su índice comercial.
+
+    Solo usa fuentes gratuitas; cada expediente se guarda por separado para que un fallo no pierda el resto.
+    """
+    from datetime import date, timedelta
+
+    from app.services.street import refresh_parcel_environment
+    from app.services.valuation import valuation
+
+    hoy = date.today()
+    hechos = errores = sin_parcela = 0
+    tops: list[str] = []
+    cases = db.scalars(select(Case).where(Case.deleted_at.is_(None)).order_by(Case.created_at).limit(limit)).all()
+    for c in cases:
+        p = db.get(Parcel, c.parcel_id) if c.parcel_id else None
+        if p is None or p.centroid is None:
+            sin_parcela += 1
+            continue
+        try:
+            env = (p.raw or {}).get("entorno")
+            viejo = not env or not env.get("fecha") or date.fromisoformat(env["fecha"]) < hoy - timedelta(days=90)
+            if viejo or not only_missing:
+                refresh_parcel_environment(db, p, ctx)
+            if not (p.raw or {}).get("valoracion") or not only_missing:
+                valuation(db, c)
+            recompute_case_scores(db, c)
+            db.commit()
+            hechos += 1
+            if scoring.is_top(c.commercial_score):
+                tops.append(c.code)
+        except Exception:
+            db.rollback()
+            errores += 1
+    return {"expedientes": hechos, "errores": errores, "sin_parcela": sin_parcela, "top": len(tops), "codigos_top": tops[:50]}
+
